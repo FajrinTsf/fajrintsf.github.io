@@ -472,6 +472,30 @@ html:not([data-bgok]) body:has(.intro.hm)::before{opacity:0}
 .rvo li.ok{border-color:#16a34a;background:rgba(22,163,74,.10)}.rvo li.ok .k{background:#16a34a;color:#fff}
 .rvo li.no{border-color:#dc2626;background:rgba(220,38,38,.09)}.rvo li.no .k{background:#dc2626;color:#fff}
 .rvo li .tg{margin-left:auto;font-weight:700;white-space:nowrap}
+
+
+/* ===== Halaman Maintenance yang dapat dikustomisasi dari Dashboard Admin ===== */
+.maintenance-page{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:28px 18px;background:radial-gradient(70% 60% at 12% 8%,rgba(236,111,166,.13),transparent 65%),radial-gradient(65% 55% at 90% 90%,rgba(154,132,245,.14),transparent 65%),linear-gradient(145deg,#fff8fc,#f5f3ff 58%,#f5fbf7);color:#30243a}
+.maintenance-card{width:min(100%,680px);padding:clamp(22px,5vw,42px);text-align:center;border:1px solid rgba(255,255,255,.85);border-radius:28px;background:rgba(255,255,255,.76);box-shadow:0 22px 65px rgba(99,72,120,.13),inset 0 1px 0 #fff;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.maintenance-art{width:min(100%,340px);height:190px;margin:0 auto 20px;display:grid;place-items:center;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,rgba(236,111,166,.10),rgba(154,132,245,.12))}
+.maintenance-art img{display:block;width:100%;height:100%;object-fit:contain}
+.maintenance-fallback{font-size:5rem}
+.maintenance-chip{display:inline-flex;padding:6px 13px;border-radius:999px;background:rgba(236,111,166,.12);color:#a43d78;font-size:.76rem;font-weight:800;letter-spacing:.07em}
+.maintenance-card h1{margin:15px 0 9px;font-size:clamp(1.65rem,5vw,2.35rem);line-height:1.16;letter-spacing:-.035em;color:#30243a}
+.maintenance-message{max-width:540px;margin:0 auto;color:#655a70;white-space:pre-line;line-height:1.65}
+.maintenance-thanks{margin:17px 0 0;color:#8a8093;font-size:.86rem}
+.maintenance-status{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:7px 12px;border-radius:999px;background:rgba(22,163,74,.08);color:#287b4a;font-size:.78rem;font-weight:700}
+.maintenance-status i{width:7px;height:7px;border-radius:50%;background:#22a05a;box-shadow:0 0 0 4px rgba(34,160,90,.12)}
+.maintenance-login{display:block;margin:17px auto 0;padding:7px 12px;border:1px solid rgba(100,90,112,.22);border-radius:9px;background:rgba(255,255,255,.45);color:#716879;font-size:.78rem;font-weight:500}
+.maintenance-login:hover{background:#fff;color:#44394d}
+.maintenance-animated .maintenance-art img,.maintenance-animated .maintenance-fallback{animation:maintenanceFloat 4s ease-in-out infinite}
+.maintenance-animated .maintenance-status i{animation:maintenancePulse 1.8s ease-in-out infinite}
+@keyframes maintenanceFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes maintenancePulse{0%,100%{box-shadow:0 0 0 3px rgba(34,160,90,.10)}50%{box-shadow:0 0 0 7px rgba(34,160,90,.04)}}
+.maintenance-admin-preview{min-height:110px;margin-top:8px;padding:10px;border:1px dashed var(--bd);border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--mut);overflow:hidden}
+.maintenance-admin-preview img{display:block;max-width:100%;max-height:190px;object-fit:contain;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.maintenance-animated .maintenance-art img,.maintenance-animated .maintenance-fallback,.maintenance-animated .maintenance-status i{animation:none!important}}
+@media(max-width:520px){.maintenance-page{padding:16px 12px}.maintenance-card{border-radius:22px;padding:22px 17px}.maintenance-art{height:160px}}
 </style>
 </head>
 <body>
@@ -704,7 +728,7 @@ function nid(){return "p"+Date.now().toString(36)+Math.floor(Math.random()*1e3).
 function pItems(id){var p=packs.filter(function(x){return x.id===id})[0];return p&&p.items.length?p.items:(packs.length?[]:DQ)}
 function curName(){var p=packs.filter(function(x){return x.id===eid})[0];return p?p.name:""}
 function rc(){var n=document.getElementById("cnt");if(n)n.textContent=pkReady?pItems(pid).length:"\u2026"}
-function renderPk(){if(pv){pkList();return}var s=document.getElementById("pk");if(!s)return;if(!pkReady){s.innerHTML='<div class="mut">'+T("pk_load")+'</div>';rc();return}var l=packs.filter(function(p){return p.items.length});
+function renderPk(){if(pv){pkList();return}var s=document.getElementById("pk");if(!s)return;if(!pkReady){s.innerHTML='<div class="mut">'+T("pk_load")+'</div>';rc();return}var l=packs.filter(function(p){return p.items.length&&!p.hidden});
  if(!l.length){pid="";s.innerHTML=packs.length?'<div class="mut">'+T("pk_none")+'</div>':'<button type="button" class="pkc on"><span class="pki">1</span><b>'+T("pk_def")+'</b><span class="mut">'+T("pk_cnt",DQ.length)+'</span></button>';rc();return}
  if(!l.some(function(p){return p.id===pid}))pid=l[0].id;
  s.innerHTML=l.map(function(p,i){return '<button type="button" class="pkc'+(p.id===pid?' on':'')+'" data-p="'+esc(p.id)+'"><span class="pki">'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="mut">'+T("pk_cnt",p.items.length)+'</span></button>'}).join("");
@@ -718,7 +742,7 @@ function pkList(){pv=true;closeM();arm();
  var h='<div class="adm adm-redesign"><div class="adm-topbar"><div class="adm-brand"><span class="adm-brand-mark">B</span><span><b>BOKUTACHI</b><small>ADMIN WORKSPACE</small></span></div><button class="adm-back" id="bk" type="button">'+BKI+' Beranda</button></div><section class="adm-welcome"><div><div class="adm-kicker">CONTROL CENTER <span>•</span> SECURE SESSION</div><h1>Workspace Overview</h1><p class="adm-sub">Semua kendali platform dalam satu ruang kerja.</p></div><div class="adm-live"><i></i> ADMIN ACTIVE</div></section><section class="adm-stat-grid"><div class="adm-stat"><span>QUESTION PACKS</span><b>'+packs.length+'</b><small>Paket tersedia</small></div><div class="adm-stat"><span>TOTAL QUESTIONS</span><b>'+totalAdminQuestions+'</b><small>Soal dalam seluruh paket</small></div><div class="adm-stat adm-stat-accent"><span>SESSION STATUS</span><b>ACTIVE</b><small>Panel admin berjalan</small></div></section>'+aoCard()+sbCard()+maintenanceCard()+'<div class="adm-notice"><span class="adm-notice-icon">i</span><span>'+sbNote()+'</span></div><section class="adm-workspace"><div class="adm-section-head"><div><span>WORKSPACE</span><h2>Manage your platform</h2></div><small>TOOLS & CONFIGURATION</small></div><div class="adm-module-grid"><article class="adm-module adm-module-primary"><div class="adm-module-top"><span class="adm-module-icon">▤</span><span class="adm-module-tag">CONTENT</span></div><h3>Exam Management</h3><p>Kelola paket soal dan distribusikan versi terbaru.</p><div class="adm-module-actions"><button class="btn pri" id="pn">＋ Paket baru</button><button class="btn" id="dl">↓ Unduh versi siap bagikan</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">◈</span><span class="adm-module-tag">EXPERIENCE</span></div><h3>Appearance & Experience</h3><p>Atur identitas visual, intro, dan pengalaman pengunjung.</p><div class="adm-module-actions"><button class="btn" id="hb">Latar Beranda</button><button class="btn" id="ic">Intro & lagu menu</button><button class="btn" id="wc">Welcome Popup</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">⌘</span><span class="adm-module-tag">ACCESS</span></div><h3>System & Access</h3><p>Atur domain resmi dan akses masuk administrator.</p><div class="adm-module-actions"><button class="btn" id="dm">Domain resmi</button><button class="btn" id="cl">'+(SB_ON?'Akun admin':'Ganti login')+'</button></div></article></div></section><section class="adm-pack-section"><div class="adm-section-head"><div><span>LIBRARY</span><h2>Bank soal & paket</h2></div><small>'+packs.length+' PACKAGES</small></div>';
  if(!packs.length)h+='<div class="warn">Belum ada paket, murid memakai Paket Bawaan ('+DQ.length+' soal).<div class="row"><button class="btn" id="pd">Buat paket dari soal bawaan</button><span id="pm"></span></div></div>';
  packs.forEach(function(p,i){var c=[0,0,0,0];p.items.forEach(function(x){c[(x.s|0)%4]++});
-  h+='<div class="ar"><span class="an">'+(i+1)+'</span><span class="at"><b>'+esc(p.name)+'</b> <span class="mut">'+p.items.length+' soal ('+c.join("/")+')</span></span>'+[["e","Edit soal"],["r","Nama"],["c","Salin"],["u","↑"],["d","↓"],["x","Hapus"]].map(function(b){return '<button data-k="'+b[0]+'" data-i="'+i+'">'+b[1]+'</button>'}).join("")+'</div>'});
+  h+='<div class="ar"><span class="an">'+(i+1)+'</span><span class="at"><b>'+esc(p.name)+'</b> <span class="mut">'+p.items.length+' soal ('+c.join("/")+')</span> <span class="tag">'+(p.hidden?'DISEMBUNYIKAN':'DITAMPILKAN')+'</span></span>'+[["e","Edit soal"],["r","Nama"],["c","Salin"],["v",p.hidden?"Tampilkan":"Sembunyikan"],["u","↑"],["d","↓"],["x","Hapus"]].map(function(b){return '<button data-k="'+b[0]+'" data-i="'+i+'">'+b[1]+'</button>'}).join("")+'</div>'});
  app.innerHTML=h+'</div>';
  var g=function(i){return document.getElementById(i)},P=function(i){return db.collection("packs").doc(packs[i].id)};
  g("bk").onclick=home;g("ao").onclick=function(){admOn=!admOn;admExp=admOn?Date.now()+36e5:0;pkList()};g("mt").onclick=maintenanceCfg;g("dl").onclick=function(){exportHtml(false)};g("ic").onclick=introCfg;g("wc").onclick=welcomeCfg;g("hb").onclick=homeBgCfg;g("dm").onclick=function(){var c=M.d["cfg/main"];askName("Domain resmi, pisahkan dengan koma (mis. namaku.netlify.app). Kosongkan untuk mematikan kunci.",c&&c.hosts||"",function(n){var l=hl(n);if(l.length&&/^https?:$/.test(location.protocol)&&l.indexOf(location.hostname.toLowerCase())<0){toast("Daftar harus memuat alamat yang sedang dipakai: "+location.hostname);return}cfgSet({hosts:n}).then(function(){toast(l.length?"Kunci aktif. Unduh ulang dan unggah file ke hosting":"Kunci domain dimatikan")}).catch(er)},true)};
@@ -730,6 +754,7 @@ g("cl").onclick=function(){if(SB_ON){sbAcct();return}setupForm(true)};sbBind();
   if(k==="e"){eid=p.id;ed=norm(p.items);aTab=-1;admList()}
   else if(k==="r")askName("Ubah nama paket",p.name,function(n){P(i).update({name:n}).catch(er)});
   else if(k==="c")mk(p.name+" (salinan)",p.items);
+  else if(k==="v"){P(i).update({hidden:!p.hidden,updated:Date.now()}).then(function(){toast(p.hidden?"Paket ditampilkan":"Paket disembunyikan")}).catch(er)}
   else if(k==="u"||k==="d"){t=k==="u"?i-1:i+1;if(t<0||t>=packs.length)return;a=packs.map(function(x){return x.id});a[i]=a[t];a[t]=p.id;Promise.all(a.map(function(id,j){return db.collection("packs").doc(id).update({o:j+1})})).catch(er)}
   else if(k==="x"){o=modal('<b>Hapus paket "'+esc(p.name)+'"?</b><p>Seluruh soal di dalamnya ikut terhapus.</p><div class="row"><button class="btn pri" id="y">Hapus</button><button class="btn" id="n">Batal</button></div>');o.querySelector("#n").onclick=closeM;o.querySelector("#y").onclick=function(){closeM();P(i).delete().catch(er)}}}})}
 function admList(){pv=false;closeM();arm();if(window.__en!=null){var jn=window.__en;window.__en=null;if(ed[jn]){admForm(jn);return}}var cnt=[0,0,0,0];ed.forEach(function(x){cnt[x.s]++});
@@ -846,7 +871,7 @@ function sbDel(p){if(!SB_ON||!sbRemote(p))return Promise.resolve();
   return sbFetch("/rest/v1/kv?select=path&path=eq."+encodeURIComponent(p)).then(function(x){if(x&&x.length)throw {code:"ditolak_rls"};SB.lastW=Date.now()})})})}
 // --- media (gambar/audio) disimpan sebagai baris terpisah blobs/<id>, dimuat sesuai kebutuhan ---
 function blobIds(items){var o={};(items||[]).forEach(function(x){if(!x)return;[x.img,x.aud].concat((x.o||[]).map(function(p){return p&&p.img})).forEach(function(id){if(/^[0-9a-f]{32}$/.test(id||""))o[id]=1})});return Object.keys(o)}
-function cfgBlobIds(){var c=M.d["cfg/main"]||{};return [c.homeBg,c.menuAud,c.introAud].filter(function(id){return /^[0-9a-f]{32}$/.test(id||"")})}
+function cfgBlobIds(){var c=M.d["cfg/main"]||{};return [c.homeBg,c.menuAud,c.introAud,c.maintenanceImage].filter(function(id){return /^[0-9a-f]{32}$/.test(id||"")})}
 function sbAllBlobIds(){var ids=cfgBlobIds();Object.keys(M.d).forEach(function(k){if(/^packs\//.test(k))ids=ids.concat(blobIds((M.d[k]||{}).items))});return ids}
 function sbMissing(ids){if(!SB_ON)return [];var o={};return (ids||[]).filter(function(id){if(!id||BL[id]||SB.tried[id]||o[id]||!/^[0-9a-f]{32}$/.test(id))return false;o[id]=1;return true})}
 function sbWarm(ids,prog){var m=sbMissing(ids),n=0,tot=m.length,fail=0;if(!tot)return Promise.resolve({fail:0});
@@ -863,7 +888,7 @@ function sbSync(){if(!SB_ON)return Promise.resolve(false);if(SB.busy)return SB.b
   SB.meta=meta;SB.auth=!!meta||Object.keys(pk).length>0;SB.st=SB.auth?"ok":"empty";
   if(SB.auth){Object.keys(M.d).forEach(function(k){if(/^packs\//.test(k)&&!pk[k])delete M.d[k]});Object.keys(pk).forEach(function(k){M.d[k]=pk[k]});if(cfg)M.d["cfg/main"]=cfg;else delete M.d["cfg/main"];M._u=Date.now();persist();if(testDataIsolated&&(!cfg||!cfg.maintenanceEnabled))setTestDataIsolated(false)}
   pkReady=true;subs.forEach(function(x){snap(x[0],x[1])});applyHomeBg();
-  return sbWarm([M.d["cfg/main"]&&M.d["cfg/main"].homeBg,M.d["cfg/main"]&&M.d["cfg/main"].menuAud]).then(function(){applyHomeBg();return true})
+  return sbWarm([M.d["cfg/main"]&&M.d["cfg/main"].homeBg,M.d["cfg/main"]&&M.d["cfg/main"].menuAud,M.d["cfg/main"]&&M.d["cfg/main"].maintenanceImage]).then(function(){applyHomeBg();return true})
  },function(e){SB.busy=null;SB.st=(e.code==="offline"||e.code==="jaringan")?"offline":"error";SB.first=true;if(!pkReady){pkReady=true}subs.forEach(function(x){snap(x[0],x[1])});
   if(!SB.warned){SB.warned=true;toast(T("sb_off"))}return false});
  return SB.busy}
@@ -909,8 +934,8 @@ function maintenanceEnabled(){var c=M&&M.d&&M.d["cfg/main"]||{};return !!(SB_ON&
 function maintenanceTestMode(){return (maintenanceEnabled()||testDataIsolated)&&isAdminSession()}
 function renderMaintenance(){
  scr="maintenance";closeM();closeWelcome();
- var c=M.d["cfg/main"]||{},msg=String(c.maintenanceMessage||"BOKUTACHI sedang dalam pemeliharaan. Silakan kembali beberapa saat lagi.");
- app.innerHTML='<div class="intro" style="min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:720px;margin:auto"><div style="font-size:3rem;line-height:1.2;margin-bottom:12px">🛠️</div><span class="chip">BOKUTACHI · JFT-BASIC CBT</span><h1 style="font-size:clamp(1.7rem,5vw,2.5rem);margin:14px 0 8px">Sedang Dalam Pemeliharaan</h1><p class="mut" style="max-width:540px;white-space:pre-line">'+esc(msg)+'</p><p class="mut" style="font-size:.85rem;margin-top:18px">Kami sedang melakukan pembaruan untuk meningkatkan pengalaman belajar kamu.</p><button class="btn pri" id="mlogin" type="button" style="margin-top:14px">Login Administrator</button></div>';
+ var c=M.d["cfg/main"]||{},msg=String(c.maintenanceMessage||"BOKUTACHI sedang dalam pemeliharaan. Silakan kembali beberapa saat lagi."),title=String(c.maintenanceTitle||"Sedang Dalam Pemeliharaan"),imgId=String(c.maintenanceImage||""),img=imgId&&BL[imgId]?BL[imgId]:"",animated=c.maintenanceAnimation!==false;
+ app.innerHTML='<div class="maintenance-page '+(animated?'maintenance-animated':'')+'"><div class="maintenance-card">'+(img?'<div class="maintenance-art"><img src="'+esc(img)+'" alt="Ilustrasi Maintenance BOKUTACHI"></div>':'<div class="maintenance-art maintenance-fallback" aria-hidden="true">🛠️</div>')+'<span class="maintenance-chip">BOKUTACHI · JFT-BASIC CBT</span><h1>'+esc(title)+'</h1><p class="maintenance-message">'+esc(msg)+'</p><p class="maintenance-thanks">Kami sedang melakukan pembaruan untuk meningkatkan pengalaman belajar kamu.</p><span class="maintenance-status"><i></i> Maintenance berlangsung</span><button class="maintenance-login" id="mlogin" type="button">Login Administrator</button></div></div>';
  document.getElementById("mlogin").onclick=sbLoginForm;
 }
 function applyMaintenanceGate(){
@@ -924,10 +949,32 @@ function maintenanceCard(){
  return '<div class="aoc" style="flex-wrap:wrap"><div style="flex:1 1 240px"><b>Maintenance Mode · '+(on?'AKTIF':'NONAKTIF')+'</b><br><span class="mut">'+(on?'Pengunjung dibatasi. Admin dapat menguji website dalam Testing Mode; perubahan konten hanya disimpan lokal di browser admin.':'Website dapat diakses pengunjung seperti biasa.')+'</span></div><button class="btn" id="mt" type="button">Pengaturan Maintenance</button></div>';
 }
 function maintenanceCfg(){
- var c=M.d["cfg/main"]||{},o=modal('<b>Maintenance Mode / Testing Mode</b><p class="mut" style="font-size:.88rem">Saat aktif, pengunjung hanya melihat halaman pemeliharaan. Admin yang berhasil login tetap dapat membuka beranda, paket, latihan, ujian, pembahasan, gambar, dan audio. Perubahan paket/media selama mode ini aktif disimpan lokal di browser admin, bukan menimpa data produksi Supabase.</p><div class="ff"><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="men" style="width:auto" '+(c.maintenanceEnabled?'checked':'')+'> Aktifkan Maintenance Mode</label><label for="mmsg">Pesan untuk pengunjung</label><textarea id="mmsg" rows="4" maxlength="500" style="width:100%;font:inherit;padding:9px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div><div class="row"><button class="btn pri" id="msave" type="button">Simpan Pengaturan</button><button class="btn" id="mcancel" type="button">Batal</button></div>');
+ var c=M.d["cfg/main"]||{},o=modal('<b>Maintenance Mode / Testing Mode</b><p class="mut" style="font-size:.88rem">Atur tampilan halaman Maintenance. Gambar dan pengaturan tampilan disimpan di Supabase sehingga perubahan berikutnya tidak memerlukan upload ulang HTML. Paket dan media untuk pengujian CBT tetap terisolasi dari data produksi.</p><div class="ff"><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="men" style="width:auto" '+(c.maintenanceEnabled?'checked':'')+'> Aktifkan Maintenance Mode</label><label for="mtitle">Judul halaman</label><input type="text" id="mtitle" maxlength="100" style="width:100%;font:inherit;padding:9px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)"><label for="mmsg">Deskripsi untuk pengunjung</label><textarea id="mmsg" rows="3" maxlength="500" style="width:100%;font:inherit;padding:9px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea><label for="mimage">Gambar Maintenance (JPG, PNG, WEBP, atau GIF · maks. 6 MB)</label><input type="file" id="mimage" accept="image/png,image/jpeg,image/webp,image/gif,.gif" style="width:100%;font:inherit"><div id="mimgpreview" class="maintenance-admin-preview">'+(c.maintenanceImage&&BL[c.maintenanceImage]?'<img src="'+esc(BL[c.maintenanceImage])+'" alt="Preview gambar Maintenance">':'<span class="mut">Belum ada gambar Maintenance</span>')+'</div><label style="display:flex;align-items:center;gap:9px;margin-top:8px"><input type="checkbox" id="mclear" style="width:auto"> Hapus gambar saat ini</label><label style="display:flex;align-items:center;gap:9px;margin-top:8px"><input type="checkbox" id="manim" style="width:auto" '+(c.maintenanceAnimation!==false?'checked':'')+'> Aktifkan animasi ringan</label></div><div class="row"><button class="btn pri" id="msave" type="button">Simpan Pengaturan</button><button class="btn" id="mcancel" type="button">Batal</button></div>');
+ o.querySelector("#mtitle").value=c.maintenanceTitle||"Sedang Dalam Pemeliharaan";
  o.querySelector("#mmsg").value=c.maintenanceMessage||"BOKUTACHI sedang dalam pemeliharaan. Silakan kembali beberapa saat lagi.";
- o.querySelector("#mcancel").onclick=closeM;
- o.querySelector("#msave").onclick=function(){var b=o.querySelector("#msave"),enabled=o.querySelector("#men").checked;b.disabled=true;cfgSet({maintenanceEnabled:enabled,maintenanceMessage:o.querySelector("#mmsg").value.trim()||"BOKUTACHI sedang dalam pemeliharaan. Silakan kembali beberapa saat lagi."}).then(function(){closeM();if(enabled){toast("Maintenance Mode aktif. Perubahan pengujian disimpan lokal.");pkList();applyMaintenanceGate();return}setTestDataIsolated(true);toast("Maintenance dimatikan. Memuat ulang data produksi untuk membuang perubahan pengujian lokal…");sbSync().then(function(ok){if(ok){toast("Maintenance dimatikan. Data produksi berhasil dimuat ulang.")}else{toast("Maintenance dimatikan, tetapi sinkronisasi gagal. Data uji tetap dikunci lokal; gunakan Muat ulang dari server sebelum melanjutkan.")}pkList();applyMaintenanceGate()})},function(e){b.disabled=false;er(e)})};
+ var fileInput=o.querySelector("#mimage"),preview=o.querySelector("#mimgpreview"),previewUrl="";
+ fileInput.onchange=function(){var f=fileInput.files&&fileInput.files[0];if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=""}if(!f){preview.innerHTML=c.maintenanceImage&&BL[c.maintenanceImage]?'<img src="'+esc(BL[c.maintenanceImage])+'" alt="Preview gambar Maintenance">':'<span class="mut">Belum ada gambar Maintenance</span>';return}if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>6e6){fileInput.value="";toast("Pilih gambar JPG, PNG, WEBP, atau GIF dengan ukuran maksimal 6 MB.");return}previewUrl=URL.createObjectURL(f);preview.innerHTML='<img src="'+previewUrl+'" alt="Preview gambar Maintenance">';o.querySelector("#mclear").checked=false};
+ o.querySelector("#mclear").onchange=function(){if(this.checked){fileInput.value="";if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=""}preview.innerHTML='<span class="mut">Gambar akan dihapus saat disimpan</span>'}else if(c.maintenanceImage&&BL[c.maintenanceImage])preview.innerHTML='<img src="'+esc(BL[c.maintenanceImage])+'" alt="Preview gambar Maintenance">';else preview.innerHTML='<span class="mut">Belum ada gambar Maintenance</span>'};
+ o.querySelector("#mcancel").onclick=function(){if(previewUrl)URL.revokeObjectURL(previewUrl);closeM()};
+ o.querySelector("#msave").onclick=function(){
+  var b=o.querySelector("#msave"),enabled=o.querySelector("#men").checked,f=fileInput.files&&fileInput.files[0],clear=o.querySelector("#mclear").checked;
+  var cfg={maintenanceEnabled:enabled,maintenanceTitle:o.querySelector("#mtitle").value.trim()||"Sedang Dalam Pemeliharaan",maintenanceMessage:o.querySelector("#mmsg").value.trim()||"BOKUTACHI sedang dalam pemeliharaan. Silakan kembali beberapa saat lagi.",maintenanceAnimation:o.querySelector("#manim").checked};
+  b.disabled=true;
+  function saveConfig(){if(clear)cfg.maintenanceImage="";return cfgSet(cfg)}
+  function saveImage(){
+   if(!f)return Promise.resolve();
+   if(!SB_ON||!SB.sess||SB.adm!=="yes")return Promise.reject({code:"belum_login"});
+   return rd(f).then(function(data){var id=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)),function(x){return ("0"+x.toString(16)).slice(-2)}).join(""),type=(/^data:([^;,]+)/.exec(data)||[])[1]||f.type;
+    return sbPut("blobs/"+id,{d:data,t:type}).then(function(){BL[id]=data;SB.tried[id]=1;cfg.maintenanceImage=id})
+   })
+  }
+  saveImage().then(saveConfig).then(function(){
+   if(previewUrl)URL.revokeObjectURL(previewUrl);
+   closeM();
+   if(enabled){toast("Pengaturan tampilan Maintenance berhasil disimpan.");pkList();applyMaintenanceGate();return}
+   setTestDataIsolated(true);toast("Maintenance dimatikan. Memuat ulang data produksi untuk membuang perubahan pengujian lokal…");sbSync().then(function(ok){if(ok){toast("Maintenance dimatikan. Data produksi berhasil dimuat ulang.")}else{toast("Maintenance dimatikan, tetapi sinkronisasi gagal. Data uji tetap dikunci lokal; gunakan Muat ulang dari server sebelum melanjutkan.")}pkList();applyMaintenanceGate()})
+  },function(e){b.disabled=false;er(e)})
+ };
 }
 // --- tampilan: kartu status di panel admin, login, catatan ---
 function sbNote(){if(!SB_ON)return "Perubahan tersimpan di browser ini. Setelah selesai, unduh versi siap bagikan lalu unggah kembali ke hosting.";
@@ -949,7 +996,7 @@ function sbBind(){if(!SB_ON)return;var g=function(i){return document.getElementB
    sbMigrate(mode,function(t){var p=document.getElementById("sbp");if(p)p.textContent=t}).then(function(st){closeM();toast("Migrasi: "+st.packs+" paket, "+st.blobs+" media, "+st.settings+" pengaturan; dilewati "+st.skip+" media, konflik "+st.conflict+", hilang "+st.miss+", gagal "+st.failed);pkList()},function(e){var p=document.getElementById("sbp");if(p)p.textContent="Gagal: "+sbMsg(e)+". Aman diulang, data yang sudah naik tidak diunggah dua kali.";o.querySelector("#y1").disabled=false})};
   o.querySelector("#n").onclick=closeM;o.querySelector("#y1").onclick=function(){go("local")}}}
 function sbAcct(){var o=modal('<b>Akun admin</b><p class="mut" style="font-size:.88rem">Login admin dikelola oleh Supabase Authentication (Dashboard → Authentication → Users). Kata sandi tidak disimpan di file ini.</p><p>Masuk sebagai: <b>'+esc(SB.sess&&SB.sess.email||"-")+'</b></p><div class="row"><button class="btn pri" id="o1">Keluar admin</button><button class="btn" id="o2">Tutup</button></div>');o.querySelector("#o2").onclick=closeM;o.querySelector("#o1").onclick=function(){sbOut();unlocked=false;home()}}
-function sbLoginForm(){app.innerHTML='<div class="intro"><button class="back" id="lb" type="button">'+BKI+' Kembali</button><h1>Login Admin</h1><p class="mut">Masuk dengan akun admin Supabase. Peserta tidak perlu login.</p><div class="fm"><label>Email<input id="le" type="email" autocomplete="username" inputmode="email"></label><label>Password<input id="lp" type="password" autocomplete="current-password"></label></div><div class="row"><button class="btn pri" id="lg">Masuk</button></div></div>';
+function sbLoginForm(){app.innerHTML='<div class="intro"><button class="back" id="lb" type="button">'+BKI+' Kembali</button><h1>Login Admin</h1><div class="fm"><label>Email<input id="le" type="email" autocomplete="username" inputmode="email"></label><label>Password<input id="lp" type="password" autocomplete="current-password"></label></div><div class="row"><button class="btn pri" id="lg">Masuk</button></div></div>';
  document.getElementById("lb").onclick=home;
  var go=function(){if(Date.now()<until){toast("Terlalu banyak percobaan. Tunggu "+Math.ceil((until-Date.now())/1000)+" detik");return}
   var em=document.getElementById("le").value.trim(),pw=document.getElementById("lp").value,b=document.getElementById("lg");if(!em||!pw){toast("Isi email dan password");return}b.disabled=true;
@@ -968,7 +1015,7 @@ function w(p,fn){if(SB_ON&&/^(auth|bank)\//.test(p))return Promise.reject({code:
  var nv,apply=function(){if(fn)M.d[p]=nv;else delete M.d[p];M._u=Date.now();subs.forEach(function(x){snap(x[0],x[1])})};
  try{nv=fn?fn():undefined}catch(e){return Promise.reject(e)}
  var oldCfg=M.d["cfg/main"]||{},changedCfg=p==="cfg/main"&&nv?Object.keys(nv).filter(function(k){return JSON.stringify(nv[k])!==JSON.stringify(oldCfg[k])}):[];
- var maintenanceConfigWrite=p==="cfg/main"&&changedCfg.length>0&&changedCfg.every(function(k){return k==="maintenanceEnabled"||k==="maintenanceMessage"});
+ var maintenanceConfigWrite=p==="cfg/main"&&changedCfg.length>0&&changedCfg.every(function(k){return ["maintenanceEnabled","maintenanceMessage","maintenanceTitle","maintenanceImage","maintenanceAnimation"].indexOf(k)>=0});
  if(maintenanceTestMode()&&!maintenanceConfigWrite){apply();return persist()}
  if(!SB_ON||!sbRemote(p)){apply();return persist()}
  return (fn?sbPut(p,nv):sbDel(p)).then(function(){apply();return persist()},function(e){if(e&&e.code==="login_ulang")unlocked=false;throw e})}
@@ -989,7 +1036,7 @@ function exportHtml(lite){if(maintenanceTestMode()){toast("Ekspor dinonaktifkan 
 function hl(t){return String(t||"").toLowerCase().split(/[\s,]+/).map(function(x){return x.replace(/^https?:\/\//,"").replace(/[\/:].*$/,"")}).filter(Boolean)}
 function locked(){var c=M.d["cfg/main"],hs=hl(c&&c.hosts),h=location.hostname.toLowerCase();if(!hs.length||!/^https?:$/.test(location.protocol)||h==="localhost"||h==="127.0.0.1"||hs.indexOf(h)>=0)return false;app.innerHTML='<div class="intro"><h1>Salinan tidak resmi</h1><p>Halaman ini hanya boleh dibuka di alamat resmi milik '+OWN.split("|")[0]+'.</p></div>';return true}
 function init(){canAdm=true;assets=LA;setTimeout(function(){document.documentElement.setAttribute("data-bgok","1");if(!pkReady){pkReady=true;renderPk()}},4000);LD.ready.then(function(){applyHomeBg();if(locked())return;db=LD;
-LD.collection("packs").onSnapshot(function(q){if(!SB_ON||SB.first||q.docs.length)pkReady=true;packs=q.docs.map(function(x){var v=x.data()||{};return {id:x.id,name:String(v.name||"Paket"),items:Array.isArray(v.items)?v.items:[],o:+v.o||0,u:+v.updated||0}}).sort(function(a,b){return a.o-b.o||a.u-b.u});renderPk()});showAdm();sbBoot()})}
+LD.collection("packs").onSnapshot(function(q){if(!SB_ON||SB.first||q.docs.length)pkReady=true;packs=q.docs.map(function(x){var v=x.data()||{};return {id:x.id,name:String(v.name||"Paket"),items:Array.isArray(v.items)?v.items:[],hidden:v.hidden===true,o:+v.o||0,u:+v.updated||0}}).sort(function(a,b){return a.o-b.o||a.u-b.u});renderPk()});showAdm();sbBoot()})}
 var app=document.getElementById("app"),ans,flag,plays,sec=0,cur=0,left=0,tm=null,lg=0,
  th=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light",cand={name:"",dob:"",sx:"Male",photo:"",reg:""};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
