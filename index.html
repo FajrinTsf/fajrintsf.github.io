@@ -497,12 +497,16 @@ html:not([data-bgok]) body:has(.intro.hm)::before{opacity:0}
 @media(prefers-reduced-motion:reduce){.maintenance-animated .maintenance-art img,.maintenance-animated .maintenance-fallback,.maintenance-animated .maintenance-status i{animation:none!important}}
 @media(max-width:520px){.maintenance-page{padding:16px 12px}.maintenance-card{border-radius:22px;padding:22px 17px}.maintenance-art{height:160px}}
 
-/* ===== Notifikasi apresiasi donatur ===== */
-.donor-toast{position:fixed;left:18px;bottom:18px;z-index:10040;display:flex;align-items:center;gap:11px;width:min(370px,calc(100vw - 36px));padding:10px 13px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(24,28,40,.94);color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .28s,transform .28s}
+/* ===== Notifikasi apresiasi donatur: desktop, tablet, dan HP ===== */
+.donor-toast{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:10060;display:flex;align-items:center;gap:11px;width:min(370px,calc(100vw - 36px));max-width:calc(100vw - 24px);padding:10px 13px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(24,28,40,.96);color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .28s,transform .28s}
 .donor-toast.show{opacity:1;transform:translateY(0)}
 .donor-toast img,.donor-mark{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:12px;background:linear-gradient(135deg,#e879a9,#8b7cf6);display:grid;place-items:center;color:#fff;font-size:1.3rem;font-weight:800}
-.donor-copy{min-width:0;display:block}.donor-kicker{display:block;color:#f9a8d4;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.donor-name{display:block;font-size:.92rem;font-weight:800;overflow-wrap:anywhere}.donor-message{display:block;color:#e5e7eb;font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
-@media(max-width:480px){.donor-toast{left:10px;bottom:10px;width:calc(100vw - 20px);padding:9px 11px}.donor-toast img,.donor-mark{width:42px;height:42px;flex-basis:42px}}
+.donor-copy{min-width:0;display:block;overflow:hidden}.donor-kicker{display:block;color:#f9a8d4;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.donor-name{display:block;font-size:.92rem;font-weight:800;overflow-wrap:anywhere}.donor-message{display:block;color:#e5e7eb;font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
+/* Tablet / iPad: lebih ringkas daripada desktop */
+@media(min-width:641px) and (max-width:900px){.donor-toast{left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 32px));padding:9px 11px}.donor-toast img,.donor-mark{width:44px;height:44px;flex-basis:44px}}
+/* HP: notifikasi kecil, tidak melebar memenuhi layar */
+@media(max-width:640px){.donor-toast{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(90vw,340px);max-width:calc(100vw - 24px);gap:9px;padding:8px 10px;border-radius:14px}.donor-toast img,.donor-mark{width:40px;height:40px;flex-basis:40px;border-radius:10px}.donor-kicker{font-size:.59rem;letter-spacing:.08em}.donor-name{font-size:.82rem;line-height:1.2}.donor-message{font-size:.72rem;line-height:1.25}}
+@media(max-width:360px){.donor-toast{width:calc(100vw - 20px);left:10px;padding:7px 9px;gap:8px}.donor-toast img,.donor-mark{width:36px;height:36px;flex-basis:36px}.donor-kicker{font-size:.55rem}}
 
 </style>
 </head>
