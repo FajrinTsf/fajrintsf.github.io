@@ -802,6 +802,107 @@ body:has(.donor-toast.show) .auth-status-toast{bottom:calc(104px + env(safe-area
 .dx-actions .dx-btn{flex:1 1 auto}
 .dx-pill{font-size:.6rem}
 }
+
+/* ===== BOKUTACHI add-on: What's New · pager paket · statistik pengunjung ===== */
+.hm .ulh-right{display:inline-flex;align-items:center;gap:10px;margin-left:auto}
+.wn-help{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--fb);background:var(--fl);color:var(--tx);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:0 6px 18px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.38);transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.wn-help svg{width:22px;height:22px}
+.wn-help:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 0 0 4px var(--acs),0 8px 22px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.38)}
+.wn-help:active{transform:scale(.95)}
+.wn-help:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.wn-help.is-new::after{content:"";position:absolute;top:5px;right:5px;width:11px;height:11px;border-radius:50%;background:var(--hot);border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 0 var(--acr);animation:wnPulse 2.2s ease-out infinite}
+@keyframes wnPulse{0%{box-shadow:0 0 0 0 var(--acr)}70%{box-shadow:0 0 0 9px rgba(244,114,182,0)}100%{box-shadow:0 0 0 0 rgba(244,114,182,0)}}
+@keyframes wnFade{from{opacity:0}to{opacity:1}}
+@keyframes wnRise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+
+.ov:has(.wn-popup){background:rgba(8,10,18,.34);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:wnFade .25s ease both}
+.ov .md.wn-popup{--wn-t:#2d1b33;--wn-m:#7d6885;--wn-bg:rgba(255,255,255,.66);--wn-line:rgba(255,255,255,.78);--wn-card:rgba(255,255,255,.55);--wn-cl:rgba(120,70,130,.16);--wn-ac:#ec6fa6;--wn-hot:linear-gradient(135deg,#f27bb3 0%,#e270b5 45%,#9a84f5 100%);--wn-sh:0 24px 80px rgba(120,60,140,.28);width:min(100%,520px);max-width:520px;padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:min(82vh,700px);max-height:min(82dvh,700px);border-radius:28px;border:1px solid var(--wn-line);background:var(--wn-bg);color:var(--wn-t);box-shadow:var(--wn-sh),inset 0 1px 0 rgba(255,255,255,.55);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);animation:wnRise .38s cubic-bezier(.2,.8,.2,1) both}
+:root[data-theme="dark"] .ov .md.wn-popup{--wn-t:#fbf3ff;--wn-m:#c4aed0;--wn-bg:rgba(30,24,46,.66);--wn-line:rgba(255,255,255,.18);--wn-card:rgba(255,255,255,.07);--wn-cl:rgba(255,255,255,.14);--wn-ac:#f472b6;--wn-sh:0 24px 80px rgba(0,0,0,.5)}
+@media all{:root:not([data-theme="light"]) .ov .md.wn-popup{--wn-t:#fbf3ff;--wn-m:#c4aed0;--wn-bg:rgba(30,24,46,.66);--wn-line:rgba(255,255,255,.18);--wn-card:rgba(255,255,255,.07);--wn-cl:rgba(255,255,255,.14);--wn-ac:#f472b6;--wn-sh:0 24px 80px rgba(0,0,0,.5)}}
+.wn-wrap{display:flex;flex-direction:column;min-height:0;flex:1}
+.wn-head{display:flex;align-items:flex-start;gap:13px;padding:22px 22px 14px}
+.wn-ico{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:15px;background:var(--wn-hot);color:#fff;box-shadow:0 8px 20px rgba(226,112,181,.38)}
+.wn-ico svg{width:23px;height:23px}
+.wn-head-txt{flex:1;min-width:0}
+.wn-kick{display:block;font-size:.62rem;font-weight:800;letter-spacing:.16em;color:var(--wn-ac)}
+.wn-head h2{margin:2px 0 2px;font-size:1.3rem;line-height:1.2;letter-spacing:-.025em;font-weight:800}
+.wn-head p{margin:0;font-size:.84rem;color:var(--wn-m)}
+.wn-x{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--wn-cl);background:var(--wn-card);color:var(--wn-t);font-size:15px;line-height:1}
+.wn-x:hover{border-color:var(--wn-ac)}
+.wn-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 22px 8px;display:grid;gap:11px;align-content:start}
+.wn-item{padding:14px 16px 15px;border:1px solid var(--wn-cl);border-radius:20px;background:var(--wn-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.wn-item.is-latest{border-color:var(--wn-ac);box-shadow:0 0 0 3px rgba(236,111,166,.14),inset 0 1px 0 rgba(255,255,255,.3)}
+.wn-meta{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.wn-date{font-size:.74rem;color:var(--wn-m)}
+.wn-item h3{margin:0 0 4px;font-size:1rem;line-height:1.3;font-weight:750}
+.wn-item p{margin:0;font-size:.88rem;line-height:1.55;color:var(--wn-m);white-space:pre-line;overflow-wrap:anywhere}
+.wn-tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.62rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border:1px solid transparent}
+.wn-tag[data-t="new"]{color:#c2185b;background:rgba(236,111,166,.16);border-color:rgba(236,111,166,.36)}
+.wn-tag[data-t="fix"]{color:#0f766e;background:rgba(45,212,191,.17);border-color:rgba(45,212,191,.38)}
+.wn-tag[data-t="info"]{color:#a8650a;background:rgba(251,191,36,.19);border-color:rgba(251,191,36,.42)}
+:root[data-theme="dark"] .wn-tag[data-t="new"]{color:#ff9bd0}:root[data-theme="dark"] .wn-tag[data-t="fix"]{color:#5eead4}:root[data-theme="dark"] .wn-tag[data-t="info"]{color:#fcd34d}
+@media all{:root:not([data-theme="light"]) .wn-tag[data-t="new"]{color:#ff9bd0}:root:not([data-theme="light"]) .wn-tag[data-t="fix"]{color:#5eead4}:root:not([data-theme="light"]) .wn-tag[data-t="info"]{color:#fcd34d}}
+.wn-foot{padding:12px 22px calc(18px + env(safe-area-inset-bottom,0px))}
+.wn-ok{width:100%;min-height:48px;border:0;border-radius:16px;background:var(--wn-hot);color:#fff;font-weight:800;font-size:.95rem;box-shadow:0 10px 24px rgba(226,112,181,.34);transition:transform .16s,filter .16s}
+.wn-ok:hover{filter:brightness(1.06)}.wn-ok:active{transform:scale(.985)}
+@media(max-width:520px){.ov .md.wn-popup{border-radius:24px}.wn-head{padding:18px 16px 12px}.wn-body{padding:2px 16px 8px}.wn-foot{padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.ov .md.wn-popup,.ov:has(.wn-popup),.wn-help.is-new::after{animation:none}}
+
+/* pager paket: maksimal 6 per halaman, sisanya digeser */
+.hm .pkg.pkg-paged{display:block;max-width:none;margin:0}
+.pk-scroller{display:flex;margin:-6px;padding:6px;scroll-padding:0 6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pk-scroller::-webkit-scrollbar{display:none}
+.pk-page{flex:0 0 100%;min-width:0;margin-right:14px;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-content:start;gap:12px}
+.pk-page:last-child{margin-right:0}
+@media(max-width:520px){.pk-page{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.pk-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+.pk-arrow{width:38px;height:38px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--fb);background:var(--fl);color:var(--tx);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .16s,border-color .16s,opacity .16s}
+.pk-arrow svg{width:18px;height:18px}
+.pk-arrow:hover:not(:disabled){border-color:var(--ac);transform:translateY(-1px)}
+.pk-arrow:disabled{opacity:.35;cursor:default}
+.pk-arrow:focus-visible,.pk-dot:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pk-dots{display:flex;align-items:center;gap:7px}
+.pk-dot{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:999px;background:var(--tm);opacity:.5;transition:width .25s,opacity .25s,background .25s}
+.pk-dot::before{content:"";position:absolute;inset:-12px -4px}
+.pk-dot.on{width:22px;opacity:1;background:var(--hot)}
+.pk-count{min-width:38px;text-align:center;font-size:.76rem;font-weight:600;color:var(--tm);font-variant-numeric:tabular-nums}
+
+/* statistik pengunjung (admin) */
+.vs-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.vs-seg{display:inline-flex;padding:3px;border:1px solid var(--dx-line);border-radius:999px;background:var(--dx-soft)}
+.vs-seg button{border:0;background:transparent;color:inherit;padding:7px 14px;min-height:36px;border-radius:999px;font-size:.84rem;font-weight:600}
+.vs-seg button.on{background:var(--dx-acc);color:#fff}
+.vs-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(min-width:620px){.vs-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vs-kpi,.vs-card{border:1px solid var(--dx-line);border-radius:16px;background:var(--dx-soft)}
+.vs-kpi{padding:13px 14px}
+.vs-kpi span{display:block;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;opacity:.7}
+.vs-kpi b{display:block;font-size:1.65rem;line-height:1.15;margin:3px 0 1px;font-variant-numeric:tabular-nums}
+.vs-kpi small{display:block;font-size:.72rem;opacity:.7}
+.vs-card{padding:14px 15px;margin-bottom:12px}
+.vs-card h4{margin:0 0 10px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.vs-grid2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.vs-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vs-grid2 .vs-card{margin-bottom:0}.vs-grid2{margin-bottom:12px}
+.vs-bars{display:flex;align-items:flex-end;gap:2px;height:120px}
+.vs-bar{flex:1 1 0;min-width:2px;min-height:1px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--dx-t2),var(--dx-acc))}
+.vs-bar.z{background:var(--dx-line)}
+.vs-axis{display:flex;justify-content:space-between;margin-top:7px;font-size:.68rem;opacity:.65}
+.vs-stack{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--dx-line)}
+.vs-stack i{display:block;height:100%}
+.vs-stack i[data-k="mobile"]{background:#ec6fa6}.vs-stack i[data-k="tablet"]{background:#9a84f5}.vs-stack i[data-k="desktop"]{background:#38bdf8}.vs-stack i[data-k="member"]{background:#34d399}.vs-stack i[data-k="guest"]{background:#f59e0b}
+.vs-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;padding:0;list-style:none;font-size:.8rem}
+.vs-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.vs-legend i[data-k="mobile"]{background:#ec6fa6}.vs-legend i[data-k="tablet"]{background:#9a84f5}.vs-legend i[data-k="desktop"]{background:#38bdf8}.vs-legend i[data-k="member"]{background:#34d399}.vs-legend i[data-k="guest"]{background:#f59e0b}
+.vs-ref{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.vs-ref li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:.84rem}
+.vs-ref li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-ref li b{font-variant-numeric:tabular-nums}
+.vs-ref li i{grid-column:1/-1;display:block;height:5px;border-radius:99px;background:linear-gradient(90deg,var(--dx-t2),var(--dx-acc))}
+.vs-note{margin:4px 0 0;font-size:.76rem;line-height:1.5;opacity:.7}
+.vs-load,.vs-err,.vs-empty{margin:18px 0;text-align:center;font-size:.9rem;opacity:.8}.vs-err{color:#e11d48;opacity:1}
+.vs-setup p{margin:6px 0 10px;font-size:.88rem;line-height:1.5}
+.vs-sql{max-height:260px;overflow:auto;margin:0 0 12px;padding:12px;border:1px solid var(--dx-line);border-radius:12px;background:var(--dx-soft);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;user-select:all}
 </style>
 </head>
 <body>
@@ -1042,13 +1143,13 @@ function getPackageAccessAudiences(packId){var cf=(M&&M.d&&M.d["cfg/main"])||{},
 function accessAudienceLabel(list){var names={guest:"Guest",member:"Member",supporter:"Supporter"};list=Array.isArray(list)?list:[];if(!list.length)return "Hanya Admin";if(list.length===PACKAGE_AUDIENCES.length)return "Semua Pengguna";return list.map(function(a){return names[a]||a}).join(" · ")}
 function isDonorSession(){return !!(SB_ON&&SB.sess&&SB.donor&&SB.donor.active)}
 function canAccessPackage(pack){var id=typeof pack==="string"?pack:(pack&&pack.id);if(!id)return false;if(!SB_ON||isAdminSession())return true;var aud=getPackageAccessAudiences(id);if(!SB.sess){if(aud.indexOf("guest")<0)return false;return guestAllowedPackageIds===null||guestAllowedPackageIds.indexOf(id)>=0}return aud.indexOf(isDonorSession()?"supporter":"member")>=0}
-function renderPk(){if(pv){pkList();return}var s=document.getElementById("pk");if(!s)return;if(!pkReady){s.innerHTML='<div class="mut">'+T("pk_load")+'</div>';rc();return}var guest=SB_ON&&!SB.sess;if(guest&&!guestAccessLoaded){s.innerHTML='<div class="mut">Memuat paket Guest…</div>';rc();return}var l=packs.filter(function(p){return p.items.length&&!p.hidden&&canAccessPackage(p)});
+function renderPk(){if(pv){pkList();return}var s=document.getElementById("pk");if(!s)return;s.className="pkg";if(!pkReady){s.innerHTML='<div class="mut">'+T("pk_load")+'</div>';rc();return}var guest=SB_ON&&!SB.sess;if(guest&&!guestAccessLoaded){s.innerHTML='<div class="mut">Memuat paket Guest…</div>';rc();return}var l=packs.filter(function(p){return p.items.length&&!p.hidden&&canAccessPackage(p)});
  if(!packs.length&&canAccessPackage("default")){pid="default";s.innerHTML='<button type="button" class="pkc on"><span class="pki">1</span><b>'+T("pk_def")+'</b><span class="mut">'+T("pk_cnt",DQ.length)+'</span></button>';rc();return}
  if(!l.length){pid="";s.innerHTML='<div class="mut">'+(guest?'Belum ada paket yang dibuka untuk Guest. Silakan hubungi Admin.':(packs.length?'Belum ada paket yang tersedia untuk kategori akun Anda.':T("pk_none")))+'</div>';rc();return}
  var active=readActiveExam();if(active&&l.some(function(p){return p.id===active.pid}))pid=active.pid;
  if(!l.some(function(p){return p.id===pid}))pid=l[0].id;
- s.innerHTML=l.map(function(p,i){var aud=getPackageAccessAudiences(p.id),tag=(aud.length===1&&aud[0]==="supporter"&&(isDonorSession()||isAdminSession()))?'<span class="pk-access-tag">♛ Supporter</span>':"";return '<button type="button" class="pkc'+(p.id===pid?' on':'')+'" data-p="'+esc(p.id)+'"><span class="pki">'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="mut">'+T("pk_cnt",p.items.length)+'</span>'+tag+'</button>'}).join("");
- [].forEach.call(s.querySelectorAll(".pkc"),function(b){b.onclick=function(){pid=b.dataset.p;[].forEach.call(s.querySelectorAll(".pkc"),function(x){x.classList.toggle("on",x===b)});rc()}});rc()}
+ var pkCards=l.map(function(p,i){var aud=getPackageAccessAudiences(p.id),tag=(aud.length===1&&aud[0]==="supporter"&&(isDonorSession()||isAdminSession()))?'<span class="pk-access-tag">♛ Supporter</span>':"";return '<button type="button" class="pkc'+(p.id===pid?' on':'')+'" data-p="'+esc(p.id)+'"><span class="pki">'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="mut">'+T("pk_cnt",p.items.length)+'</span>'+tag+'</button>'});s.className="pkg pkg-paged";s.innerHTML=pkPagerHtml(pkCards);
+ [].forEach.call(s.querySelectorAll(".pkc"),function(b){b.onclick=function(){pid=b.dataset.p;[].forEach.call(s.querySelectorAll(".pkc"),function(x){x.classList.toggle("on",x===b)});rc()}});pkPagerBind(s,l);rc()}
 function save(){if(saving)return;if(!exEd)ed=ed.map(function(x,i){return [x,i]}).sort(function(a,b){return a[0].s-b[0].s||a[1]-b[1]}).map(function(p){return p[0]});var snap=JSON.parse(JSON.stringify(ed));if(JSON.stringify(snap).length>230000){toast("Paket terlalu besar (maks ±230 KB teks). Pecah menjadi paket lain");return}saving=true;var ok=0;
  (db&&eid?db.collection("packs").doc(eid).update({items:snap,updated:Date.now()}):Promise.reject({code:"no_db"})).then(function(){ok=1;toast("Tersimpan")}).catch(function(e){toast("Gagal menyimpan: "+ec(e))}).then(function(){saving=false;if(exEd){if(ok)finishEdit()}else admList()})}
 function mk(n,items){db.collection("packs").doc(nid()).set({name:n,items:items,o:Date.now(),updated:Date.now()}).then(function(){toast("Paket dibuat")}).catch(er)}
@@ -1102,7 +1203,7 @@ function memberApprovalDialog(){
 }
 function pkList(){stopDonorNotices();pv=true;closeM();arm();
  var totalAdminQuestions=packs.reduce(function(n,p){return n+p.items.length},0);
- var h='<div class="adm adm-redesign"><div class="adm-topbar"><div class="adm-brand"><span class="adm-brand-mark">B</span><span><b>BOKUTACHI</b><small>ADMIN WORKSPACE</small></span></div><button class="adm-back" id="bk" type="button">'+BKI+' Beranda</button></div><section class="adm-welcome"><div><div class="adm-kicker">CONTROL CENTER <span>•</span> SECURE SESSION</div><h1>Workspace Overview</h1><p class="adm-sub">Semua kendali platform dalam satu ruang kerja.</p></div><div class="adm-live"><i></i> ADMIN ACTIVE</div></section><section class="adm-stat-grid"><div class="adm-stat"><span>QUESTION PACKS</span><b>'+packs.length+'</b><small>Paket tersedia</small></div><div class="adm-stat"><span>TOTAL QUESTIONS</span><b>'+totalAdminQuestions+'</b><small>Soal dalam seluruh paket</small></div><div class="adm-stat adm-stat-accent"><span>SESSION STATUS</span><b>ACTIVE</b><small>Panel admin berjalan</small></div></section>'+aoCard()+sbCard()+maintenanceCard()+'<div class="adm-notice"><span class="adm-notice-icon">i</span><span>'+sbNote()+'</span></div><section class="adm-workspace"><div class="adm-section-head"><div><span>WORKSPACE</span><h2>Manage your platform</h2></div><small>TOOLS & CONFIGURATION</small></div><div class="adm-module-grid"><article class="adm-module adm-module-primary"><div class="adm-module-top"><span class="adm-module-icon">▤</span><span class="adm-module-tag">CONTENT</span></div><h3>Exam Management</h3><p>Kelola paket soal dan distribusikan versi terbaru.</p><div class="adm-module-actions"><button class="btn pri" id="pn">＋ Paket baru</button><button class="btn" id="dl">↓ Unduh versi siap bagikan</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">◈</span><span class="adm-module-tag">EXPERIENCE</span></div><h3>Appearance & Experience</h3><p>Atur identitas visual, intro, dan pengalaman pengunjung.</p><div class="adm-module-actions"><button class="btn" id="hb">Latar Beranda</button><button class="btn" id="ic">Intro & lagu menu</button><button class="btn" id="wc">Welcome Popup</button><button type="button" class="btn" id="social-buttons-config">Tombol Sosial</button><button type="button" class="btn" id="auth-logo-config">Logo Login</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">♡</span><span class="adm-module-tag">COMMUNITY</span></div><h3>Notifikasi Donasi</h3><p>Kelola ucapan terima kasih untuk pendukung BOKUTACHI yang tampil bergantian di beranda.</p><div class="adm-module-actions"><button class="btn" id="dn">Kelola Supporter</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">♥</span><span class="adm-module-tag">COMMUNITY</span></div><h3>Klaim Badge Supporter</h3><p>Periksa username Tako, verifikasi transaksi, lalu berikan badge ke akun yang benar.</p><div class="adm-module-actions"><button class="btn pri" id="donorClaims" type="button">Kelola klaim badge</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">⌘</span><span class="adm-module-tag">ACCESS</span></div><h3>System & Access</h3><p>Atur domain resmi dan akses masuk administrator.</p><div class="adm-module-actions"><button class="btn" id="dm">Domain resmi</button><button class="btn" id="cl">'+(SB_ON?'Akun admin':'Ganti login')+'</button></div></article></div></section><section class="adm-pack-section"><div class="adm-section-head"><div><span>LIBRARY</span><h2>Bank soal & paket</h2></div><small>'+packs.length+' PACKAGES</small></div>';
+ var h='<div class="adm adm-redesign"><div class="adm-topbar"><div class="adm-brand"><span class="adm-brand-mark">B</span><span><b>BOKUTACHI</b><small>ADMIN WORKSPACE</small></span></div><button class="adm-back" id="bk" type="button">'+BKI+' Beranda</button></div><section class="adm-welcome"><div><div class="adm-kicker">CONTROL CENTER <span>•</span> SECURE SESSION</div><h1>Workspace Overview</h1><p class="adm-sub">Semua kendali platform dalam satu ruang kerja.</p></div><div class="adm-live"><i></i> ADMIN ACTIVE</div></section><section class="adm-stat-grid"><div class="adm-stat"><span>QUESTION PACKS</span><b>'+packs.length+'</b><small>Paket tersedia</small></div><div class="adm-stat"><span>TOTAL QUESTIONS</span><b>'+totalAdminQuestions+'</b><small>Soal dalam seluruh paket</small></div><div class="adm-stat adm-stat-accent"><span>SESSION STATUS</span><b>ACTIVE</b><small>Panel admin berjalan</small></div></section>'+aoCard()+sbCard()+maintenanceCard()+'<div class="adm-notice"><span class="adm-notice-icon">i</span><span>'+sbNote()+'</span></div><section class="adm-workspace"><div class="adm-section-head"><div><span>WORKSPACE</span><h2>Manage your platform</h2></div><small>TOOLS & CONFIGURATION</small></div><div class="adm-module-grid"><article class="adm-module adm-module-primary"><div class="adm-module-top"><span class="adm-module-icon">▤</span><span class="adm-module-tag">CONTENT</span></div><h3>Exam Management</h3><p>Kelola paket soal dan distribusikan versi terbaru.</p><div class="adm-module-actions"><button class="btn pri" id="pn">＋ Paket baru</button><button class="btn" id="dl">↓ Unduh versi siap bagikan</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">◈</span><span class="adm-module-tag">EXPERIENCE</span></div><h3>Appearance & Experience</h3><p>Atur identitas visual, intro, dan pengalaman pengunjung.</p><div class="adm-module-actions"><button class="btn" id="hb">Latar Beranda</button><button class="btn" id="ic">Intro & lagu menu</button><button class="btn" id="wc">Welcome Popup</button><button type="button" class="btn" id="social-buttons-config">Tombol Sosial</button><button type="button" class="btn" id="auth-logo-config">Logo Login</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">♡</span><span class="adm-module-tag">COMMUNITY</span></div><h3>Notifikasi Donasi</h3><p>Kelola ucapan terima kasih untuk pendukung BOKUTACHI yang tampil bergantian di beranda.</p><div class="adm-module-actions"><button class="btn" id="dn">Kelola Supporter</button></div></article>'+admExtraCards()+'<article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">♥</span><span class="adm-module-tag">COMMUNITY</span></div><h3>Klaim Badge Supporter</h3><p>Periksa username Tako, verifikasi transaksi, lalu berikan badge ke akun yang benar.</p><div class="adm-module-actions"><button class="btn pri" id="donorClaims" type="button">Kelola klaim badge</button></div></article><article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">⌘</span><span class="adm-module-tag">ACCESS</span></div><h3>System & Access</h3><p>Atur domain resmi dan akses masuk administrator.</p><div class="adm-module-actions"><button class="btn" id="dm">Domain resmi</button><button class="btn" id="cl">'+(SB_ON?'Akun admin':'Ganti login')+'</button></div></article></div></section><section class="adm-pack-section"><div class="adm-section-head"><div><span>LIBRARY</span><h2>Bank soal & paket</h2></div><small>'+packs.length+' PACKAGES</small></div>';
  if(SB_ON)h=h.replace('</div></section><section class="adm-pack-section">','<article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">✓</span><span class="adm-module-tag">MEMBERS</span></div><h3>Persetujuan Akun</h3><p>Tinjau dan kelola pendaftaran anggota BOKUTACHI.</p><div class="adm-module-actions"><button class="btn pri" id="members" type="button">Kelola pendaftar</button></div></article></div></section><section class="adm-pack-section">');
  if(SB_ON&&(SB.st==="error"||SB.st==="offline"||SB.syncErr))h+='<div class="warn" role="alert"><b>Sinkronisasi paket bermasalah:</b> '+esc(SB.syncErr||"Tidak dapat membaca paket soal dari server Supabase.")+'</div>';
  if(!packs.length)h+='<div class="warn">Belum ada paket, murid memakai Paket Bawaan ('+DQ.length+' soal).<div class="row"><button class="btn" id="pd">Buat paket dari soal bawaan</button>'+(SB_ON?'<button class="btn" id="pa-default" type="button">Atur akses</button>':'')+'<span id="pm"></span></div></div>';
@@ -1110,7 +1211,7 @@ function pkList(){stopDonorNotices();pv=true;closeM();arm();
   h+='<div class="ar"><span class="an">'+(i+1)+'</span><span class="at"><b>'+esc(p.name)+'</b> <span class="mut">'+p.items.length+' soal ('+c.join("/")+')</span> <span class="tag">'+(p.hidden?'DISEMBUNYIKAN':'DITAMPILKAN')+'</span>'+(SB_ON?' <span class="tag dx-access-tag" data-cat="'+esc(getPackageAccessAudiences(p.id).join("-")||"admin")+'">Akses: '+esc(accessAudienceLabel(getPackageAccessAudiences(p.id)))+'</span>':'')+'</span>'+[["e","Edit soal"],["r","Nama"],SB_ON?["a","Akses"]:null,["c","Salin"],["v",p.hidden?"Tampilkan":"Sembunyikan"],["u","↑"],["d","↓"],["x","Hapus"]].filter(Boolean).map(function(b){return '<button data-k="'+b[0]+'" data-i="'+i+'">'+b[1]+'</button>'}).join("")+'</div>'});
  app.innerHTML=h+'</div>';
  var g=function(i){return document.getElementById(i)},P=function(i){return db.collection("packs").doc(packs[i].id)};
- g("bk").onclick=home;g("ao").onclick=function(){admOn=!admOn;admExp=admOn?Date.now()+36e5:0;pkList()};g("mt").onclick=maintenanceCfg;g("dl").onclick=function(){exportHtml(false)};g("ic").onclick=introCfg;g("wc").onclick=welcomeCfg;g("hb").onclick=homeBgCfg;g("dn").onclick=donorCfg;if(g("auth-logo-config"))g("auth-logo-config").onclick=authLogoCfg;if(g("social-buttons-config"))g("social-buttons-config").onclick=socialButtonsCfg;if(g("members"))g("members").onclick=memberApprovalDialog;if(g("donorClaims"))g("donorClaims").onclick=donorBadgeAdminDialog;g("dm").onclick=function(){var c=M.d["cfg/main"];askName("Domain resmi, pisahkan dengan koma (mis. namaku.netlify.app). Kosongkan untuk mematikan kunci.",c&&c.hosts||"",function(n){var l=hl(n);if(l.length&&/^https?:$/.test(location.protocol)&&l.indexOf(location.hostname.toLowerCase())<0){toast("Daftar harus memuat alamat yang sedang dipakai: "+location.hostname);return}cfgSet({hosts:n}).then(function(){toast(l.length?"Kunci aktif. Unduh ulang dan unggah file ke hosting":"Kunci domain dimatikan")}).catch(er)},true)};
+ g("bk").onclick=home;g("ao").onclick=function(){admOn=!admOn;admExp=admOn?Date.now()+36e5:0;pkList()};g("mt").onclick=maintenanceCfg;g("dl").onclick=function(){exportHtml(false)};g("ic").onclick=introCfg;g("wc").onclick=welcomeCfg;g("hb").onclick=homeBgCfg;g("dn").onclick=donorCfg;if(g("wn"))g("wn").onclick=whatsNewCfg;if(g("vs"))g("vs").onclick=visitStatsDialog;if(g("auth-logo-config"))g("auth-logo-config").onclick=authLogoCfg;if(g("social-buttons-config"))g("social-buttons-config").onclick=socialButtonsCfg;if(g("members"))g("members").onclick=memberApprovalDialog;if(g("donorClaims"))g("donorClaims").onclick=donorBadgeAdminDialog;g("dm").onclick=function(){var c=M.d["cfg/main"];askName("Domain resmi, pisahkan dengan koma (mis. namaku.netlify.app). Kosongkan untuk mematikan kunci.",c&&c.hosts||"",function(n){var l=hl(n);if(l.length&&/^https?:$/.test(location.protocol)&&l.indexOf(location.hostname.toLowerCase())<0){toast("Daftar harus memuat alamat yang sedang dipakai: "+location.hostname);return}cfgSet({hosts:n}).then(function(){toast(l.length?"Kunci aktif. Unduh ulang dan unggah file ke hosting":"Kunci domain dimatikan")}).catch(er)},true)};
 g("cl").onclick=function(){if(SB_ON){sbAcct();return}setupForm(true)};sbBind();
  g("pn").onclick=function(){askName("Nama paket baru","",function(n){mk(n,[])})};
  if(g("pd"))g("pd").onclick=function(){mk("Paket Bawaan",norm(DQ))};
@@ -1203,12 +1304,13 @@ var SB={sess:null,profile:null,donor:{active:false,tier:null},restoreStatus:"",r
 var SB_SESSION_KEY="bokutachi_auth_session_v1";
 try{localStorage.removeItem("bokutachi_test_data_isolated")}catch(e){}
 function sbKeyOk(k){if(/^sb_secret_/i.test(k))return false;if(/^eyJ/.test(k)){try{var p=JSON.parse(atob(k.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));if(p.role==="service_role")return false}catch(e){}}return true}
-var SB_ON=!!(SB_URL&&SB_KEY)&&sbKeyOk(SB_KEY);
+var SB_LOCAL_FILE=location.protocol==="file:";
+var SB_ON=!!(SB_URL&&SB_KEY)&&sbKeyOk(SB_KEY)&&!SB_LOCAL_FILE;
 if(SB_KEY&&!sbKeyOk(SB_KEY))try{console.error("BOKUTACHI: SB_KEY berisi service_role/secret key. Itu dilarang di frontend. Supabase dinonaktifkan.")}catch(e){}
 function sbCode(st,j){var pg=j&&j.code;if(pg==="42501"||st===403)return "ditolak_rls";if(st===401&&/invalid api key/i.test(String(j&&j.message||"")))return "api_key_invalid";if(st===401)return "login_ulang";if(st===404)return "rute_tidak_ada";if(st===409)return "konflik";if(st===413)return "terlalu_besar";if(st>=500)return "server_"+st;return pg||("http_"+st)}
 function sbMsg(e){var c=e&&e.code||"error";if(c==="username_taken")return "Username sudah digunakan oleh akun yang masih aktif. Silakan pilih username lain.";return {offline:"tidak ada koneksi internet",jaringan:"server tidak terjangkau",ditolak_rls:"ditolak database (RLS): akun ini bukan admin?",login_ulang:"sesi admin habis, silakan login ulang",api_key_invalid:"401 Invalid API key: SB_KEY tidak valid untuk SB_URL ini. Gunakan Publishable Key dari proyek Development yang sama.",belum_login:"belum login admin",admin_only:"Hanya Admin yang diverifikasi server dapat mengelola pendaftaran.",approval_not_applied:"Tidak ada profil yang berubah; periksa kembali izin UPDATE/SELECT dan kebijakan RLS.",approval_list_invalid:"format daftar profil dari server tidak valid",terlalu_besar:"data terlalu besar untuk server",belum_migrasi:"server belum diinisialisasi: jalankan Migrasi di kartu Supabase",login_di_supabase:"login admin dikelola di Supabase Authentication",profil_tidak_ditemukan:"profil akun tidak ditemukan; pastikan trigger registrasi telah membuat profil",status_approval_invalid:"status persetujuan akun tidak valid; akses anggota ditutup",fungsi_admin_tidak_tersedia:"RPC public.is_admin() tidak ditemukan. Periksa fungsi dan grant di Supabase.",maks_6MB:"file melebihi batas 6 MB",bad_image:"format atau isi gambar tidak dapat diproses",migrasi_meta_gagal:"data mungkin sebagian sudah terunggah, tetapi penanda migrasi gagal disimpan. Aman untuk menjalankan migrasi lagi.",maintenance_test_mode:"Migrasi dinonaktifkan selama Maintenance Testing Mode agar data produksi tetap aman."}[c]||c}
 function ec(e){return SB_ON?sbMsg(e):(e&&e.code||"error")}
-function sbFetch(path,o){o=o||{};var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},o.ms||20000),h={apikey:SB_KEY};
+function sbFetch(path,o){o=o||{};if(SB_LOCAL_FILE)return Promise.reject({code:"offline",status:0});var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},o.ms||20000),h={apikey:SB_KEY};
  if(o.tok)h.Authorization="Bearer "+o.tok;if(o.body!==undefined)h["Content-Type"]="application/json";if(o.prefer)h.Prefer=o.prefer;
  return fetch(SB_URL+path,{method:o.method||"GET",headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined,signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(to);
   if(r.status===204)return null;
@@ -1377,7 +1479,7 @@ function sbMigrate(mode,prog){
 function isAdminSession(){return !!(SB_ON&&SB.sess&&SB.adm==="yes")}
 function maintenanceEnabled(){var c=M&&M.d&&M.d["cfg/main"]||{};return !!(SB_ON&&c.maintenanceEnabled)}
 function renderMaintenance(){
- scr="maintenance";closeM();closeWelcome();
+ scr="maintenance";closeM();closeWelcome();trackVisit();
  var c=M.d["cfg/main"]||{},msg=String(c.maintenanceMessage||"BOKUTACHI sedang dalam pemeliharaan. Silakan kembali beberapa saat lagi."),title=String(c.maintenanceTitle||"Sedang Dalam Pemeliharaan"),imgId=String(c.maintenanceImage||""),img=imgId&&BL[imgId]?BL[imgId]:"",animated=c.maintenanceAnimation!==false;
  app.innerHTML='<div class="maintenance-page '+(animated?'maintenance-animated':'')+'"><div class="maintenance-card">'+(img?'<div class="maintenance-art"><img src="'+esc(img)+'" alt="Ilustrasi Maintenance BOKUTACHI"></div>':'<div class="maintenance-art maintenance-fallback" aria-hidden="true">🛠️</div>')+'<span class="maintenance-chip">BOKUTACHI · JFT-BASIC CBT</span><h1>'+esc(title)+'</h1><p class="maintenance-message">'+esc(msg)+'</p><p class="maintenance-thanks">Kami sedang melakukan pembaruan untuk meningkatkan pengalaman belajar kamu.</p><span class="maintenance-status"><i></i> Maintenance berlangsung</span><button class="maintenance-login" id="mlogin" type="button">Login Administrator</button></div></div>';
  document.getElementById("mlogin").onclick=function(){sbLoginForm(true)};
@@ -1754,6 +1856,195 @@ function modal(h){closeM();var o=document.createElement("div");o.className="ov";
 function home(skipSync){pv=false;intro=false;dropSupportGate();unlocked=false;clearTimeout(lt);clearInterval(tm);closeM();stopReviewAudio();if(app)app.removeAttribute("data-exam-theme");if(maintenanceEnabled()&&!isAdminSession()){renderMaintenance();return}renderHome();if(!skipSync&&SB_ON)sbSync()}
 function applyHomeBg(){var cf=M&&M.d&&M.d["cfg/main"]||{},u=bl(cf.homeBg);if(u)document.documentElement.style.setProperty("--bgimg",'url("'+u+'")');else document.documentElement.style.removeProperty("--bgimg");document.documentElement.setAttribute("data-bgok","1")}
 
+/* ===== BOKUTACHI add-on: What's New, pager paket, statistik pengunjung ===== */
+var WN_SEEN_KEY="bokutachi_wn_seen_v1";
+function wnText(){return [
+ {kick:"WHAT'S NEW",title:"Apa yang baru?",sub:"Pembaruan terbaru dari BOKUTACHI",ok:"Mengerti",close:"Tutup",tags:{"new":"Baru",fix:"Perbaikan",info:"Info"}},
+ {kick:"WHAT'S NEW",title:"新着情報",sub:"BOKUTACHIの最新アップデート",ok:"OK",close:"閉じる",tags:{"new":"新機能",fix:"修正",info:"お知らせ"}},
+ {kick:"WHAT'S NEW",title:"What's new?",sub:"Latest updates from BOKUTACHI",ok:"Got it",close:"Close",tags:{"new":"New",fix:"Fixed",info:"Notice"}}
+][UI]||{}}
+function wnTag(t){return t==="fix"||t==="info"?t:"new"}
+function wnDate(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||""));if(!m)return "";try{return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(["id-ID","ja-JP","en-US"][UI]||"id-ID",{day:"numeric",month:"short",year:"numeric"})}catch(e){return m[3]+"/"+m[2]+"/"+m[1]}}
+function wnToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function wnData(){var cf=M.d["cfg/main"]||{},all=Array.isArray(cf.wnItems)?cf.wnItems:[],items=all.filter(function(x){return x&&x.active!==false&&(String(x.title||"").trim()||String(x.body||"").trim())});return {enabled:cf.wnEnabled!==false,items:items,rev:String(cf.wnRev||items.map(function(x){return x.id}).join("|"))}}
+function wnSeen(){try{return localStorage.getItem(WN_SEEN_KEY)||""}catch(e){return ""}}
+function wnMark(rev){try{localStorage.setItem(WN_SEEN_KEY,rev)}catch(e){}}
+function mountWhatsNew(){
+ var ulh=app.querySelector(".ulh"),ulg=ulh&&ulh.querySelector(".ulg");if(!ulh||!ulg||ulh.querySelector(".wn-help"))return;
+ var box=document.createElement("div");box.className="ulh-right";ulh.insertBefore(box,ulg);box.appendChild(ulg);
+ var d=wnData();if(!d.enabled||!d.items.length)return;
+ var t=wnText(),b=document.createElement("button");b.type="button";b.className="wn-help";b.id="wn-open";b.title=t.title;b.setAttribute("aria-label",t.title);b.setAttribute("aria-haspopup","dialog");
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8"/><path d="M12 17.3h.01"/></svg>';
+ if(wnSeen()!==d.rev)b.classList.add("is-new");
+ b.onclick=showWhatsNew;box.appendChild(b)}
+function showWhatsNew(){
+ var d=wnData(),t=wnText();if(!d.items.length)return;
+ var list=d.items.map(function(x,i){var tag=wnTag(x.tag),dt=wnDate(x.date);return '<article class="wn-item'+(i===0?' is-latest':'')+'"><div class="wn-meta"><span class="wn-tag" data-t="'+tag+'">'+esc(t.tags[tag])+'</span>'+(dt?'<time class="wn-date">'+esc(dt)+'</time>':'')+'</div>'+(x.title?'<h3>'+esc(x.title)+'</h3>':'')+(x.body?'<p>'+esc(x.body)+'</p>':'')+'</article>'}).join("");
+ var o=modal('<section class="wn-wrap" role="dialog" aria-modal="true" aria-labelledby="wn-title"><header class="wn-head"><span class="wn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><div class="wn-head-txt"><span class="wn-kick">'+esc(t.kick)+'</span><h2 id="wn-title">'+esc(t.title)+'</h2><p>'+esc(t.sub)+'</p></div><button type="button" class="wn-x" aria-label="'+esc(t.close)+'">\u2715</button></header><div class="wn-body">'+list+'</div><footer class="wn-foot"><button type="button" class="wn-ok">'+esc(t.ok)+'</button></footer></section>');
+ o.querySelector(".md").classList.add("wn-popup");
+ wnMark(d.rev);var hb=document.getElementById("wn-open");if(hb)hb.classList.remove("is-new");
+ function onKey(e){if(!document.body.contains(o)){document.removeEventListener("keydown",onKey);return}if(e.key==="Escape")done()}
+ function done(){document.removeEventListener("keydown",onKey);closeM();var b=document.getElementById("wn-open");if(b)b.focus()}
+ document.addEventListener("keydown",onKey);
+ o.onclick=function(e){if(e.target===o)done()};
+ o.querySelector(".wn-x").onclick=done;var ok=o.querySelector(".wn-ok");ok.onclick=done;ok.focus()}
+
+/* kotak paket: maksimal 6 per halaman, selebihnya digeser */
+function pkPagerHtml(cards){
+ var PER=6,n=Math.ceil(cards.length/PER),h='<div class="pk-scroller" id="pk-scroller">',i,
+  lp=["Sebelumnya","前へ","Previous"][UI]||"Previous",ln=["Berikutnya","次へ","Next"][UI]||"Next",lg=["Halaman","ページ","Page"][UI]||"Page";
+ for(i=0;i<n;i++)h+='<div class="pk-page">'+cards.slice(i*PER,i*PER+PER).join("")+'</div>';
+ h+='</div>';
+ if(n>1){h+='<div class="pk-nav"><button type="button" class="pk-arrow pk-prev" aria-label="'+lp+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="pk-dots">';
+  for(i=0;i<n;i++)h+='<button type="button" class="pk-dot" data-go="'+i+'" aria-label="'+lg+' '+(i+1)+' / '+n+'"></button>';
+  h+='</div><span class="pk-count" aria-live="polite"></span><button type="button" class="pk-arrow pk-next" aria-label="'+ln+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>'}
+ return h}
+function pkPagerBind(s,list){
+ var sc=s.querySelector(".pk-scroller");if(!sc)return;var pages=sc.querySelectorAll(".pk-page"),n=pages.length;if(n<2)return;
+ var dots=s.querySelectorAll(".pk-dot"),prev=s.querySelector(".pk-prev"),next=s.querySelector(".pk-next"),count=s.querySelector(".pk-count"),raf=0;
+ function step(){return pages[1].offsetLeft-pages[0].offsetLeft||sc.clientWidth}
+ function cur(){return Math.max(0,Math.min(n-1,Math.round(sc.scrollLeft/step())))}
+ function paint(){var c=cur();[].forEach.call(dots,function(d,i){d.classList.toggle("on",i===c);if(i===c)d.setAttribute("aria-current","true");else d.removeAttribute("aria-current")});prev.disabled=c===0;next.disabled=c===n-1;if(count)count.textContent=(c+1)+" / "+n}
+ function go(i){i=Math.max(0,Math.min(n-1,i));var x=i*step(),calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;if(sc.scrollTo)sc.scrollTo({left:x,behavior:calm?"auto":"smooth"});else sc.scrollLeft=x}
+ sc.addEventListener("scroll",function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;paint()})},{passive:true});
+ prev.onclick=function(){go(cur()-1)};next.onclick=function(){go(cur()+1)};
+ [].forEach.call(dots,function(d){d.onclick=function(){go(+d.dataset.go)}});
+ var at=0,i;for(i=0;i<list.length;i++)if(list[i].id===pid){at=Math.floor(i/6);break}
+ if(at)sc.scrollLeft=at*step();
+ paint()}
+
+/* admin: kelola What's New */
+function whatsNewCfg(){
+ var cf=M.d["cfg/main"]||{},list=Array.isArray(cf.wnItems)?cf.wnItems.map(function(x){return Object.assign({},x)}):[],enabled=cf.wnEnabled!==false,editId=null,TAGS={"new":"Baru",fix:"Perbaikan",info:"Info"};
+ var o=modal('<section class="dx-wrap" role="dialog" aria-modal="true" aria-labelledby="wnc-title"><header class="dx-head"><span class="dx-head-ico" aria-hidden="true">\u2726</span><div class="dx-head-txt"><span class="dx-kicker">BOKUTACHI \u00b7 ANNOUNCEMENT</span><h2 id="wnc-title">What\u2019s New</h2><p>Atur pemberitahuan update yang muncul lewat tombol ? di beranda.</p></div><button class="dx-x" id="wnx" type="button" aria-label="Tutup">\u2715</button></header><div class="dx-body"><label class="dx-switch"><input type="checkbox" id="wnen" '+(enabled?"checked":"")+'><span class="dx-track" aria-hidden="true"></span><span class="dx-switch-txt"><b>Tampilkan tombol ? di beranda</b><small>Tombol hanya muncul bila ada minimal satu update yang ditampilkan.</small></span></label><div class="dx-section-title">Daftar update <span class="dx-count" id="wncount">0</span></div><div id="wnlist" class="dx-rows"></div><div class="dx-section-title" id="wnformtitle">Tambah update</div><div class="dx-form" id="wnform"><div class="dx-fields"><div class="dx-field dx-wide"><label for="wntitle">Judul</label><input class="dx-input" id="wntitle" type="text" maxlength="80" placeholder="Contoh: Paket soal baru ditambahkan"></div><div class="dx-field"><label for="wntag">Kategori</label><select class="dx-input" id="wntag"><option value="new">Baru</option><option value="fix">Perbaikan</option><option value="info">Info</option></select></div><div class="dx-field"><label for="wndate">Tanggal</label><input class="dx-input" id="wndate" type="date"></div><div class="dx-field dx-wide"><label for="wnbody">Isi pemberitahuan</label><textarea class="dx-input" id="wnbody" rows="4" maxlength="600" placeholder="Jelaskan apa yang berubah atau ditambahkan\u2026"></textarea></div></div><div class="dx-actions"><button class="dx-btn pri" id="wnsave" type="button">Tambah update</button><button class="dx-btn" id="wnreset" type="button">Kosongkan form</button></div></div><p class="dx-hint">Update terbaru ditempatkan paling atas. Titik penanda di tombol ? muncul lagi untuk pengunjung setiap kali isi update berubah. Klik \u201cSimpan pengaturan\u201d agar perubahan tayang.</p></div><footer class="dx-foot"><button class="dx-btn" id="wnclose" type="button">Tutup</button><button class="dx-btn pri" id="wnall" type="button">Simpan pengaturan</button></footer></section>');
+ o.querySelector(".md").classList.add("dx-popup");
+ var q=function(s){return o.querySelector(s)};
+ function draw(){var box=q("#wnlist");q("#wncount").textContent=list.length;if(!list.length){box.innerHTML='<p class="dx-empty">Belum ada update. Tambahkan pemberitahuan pertama di bawah.</p>';return}
+  box.innerHTML=list.map(function(x,i){var off=x.active===false,tag=wnTag(x.tag),pv=String(x.body||"");if(pv.length>110)pv=pv.slice(0,110)+"\u2026";return '<div class="dx-row'+(off?" is-off":"")+'"><span class="dx-row-n">'+(i+1)+'</span><span class="dx-row-info"><b>'+esc(x.title||"Tanpa judul")+'</b><small>'+esc(pv)+'</small><span class="dx-row-meta"><span class="wn-tag" data-t="'+tag+'">'+TAGS[tag]+'</span>'+(x.date?'<em>'+esc(x.date)+'</em>':'')+'<em>'+(off?"DISEMBUNYIKAN":"DITAMPILKAN")+'</em></span></span><div class="dx-row-btns"><button class="dx-btn sm" type="button" data-wu="'+i+'" aria-label="Naikkan"'+(i===0?" disabled":"")+'>\u2191</button><button class="dx-btn sm" type="button" data-wv="'+i+'" aria-label="Turunkan"'+(i===list.length-1?" disabled":"")+'>\u2193</button><button class="dx-btn sm" type="button" data-we="'+i+'">Edit</button><button class="dx-btn sm" type="button" data-wt="'+i+'">'+(off?"Tampil":"Sembunyi")+'</button><button class="dx-btn sm danger" type="button" data-wd="'+i+'">Hapus</button></div></div>'}).join("");
+  box.querySelectorAll("[data-wu]").forEach(function(b){b.onclick=function(){var i=+b.dataset.wu;if(i>0){var t=list[i];list[i]=list[i-1];list[i-1]=t;draw()}}});
+  box.querySelectorAll("[data-wv]").forEach(function(b){b.onclick=function(){var i=+b.dataset.wv;if(i<list.length-1){var t=list[i];list[i]=list[i+1];list[i+1]=t;draw()}}});
+  box.querySelectorAll("[data-we]").forEach(function(b){b.onclick=function(){var x=list[+b.dataset.we];editId=x.id;q("#wntitle").value=x.title||"";q("#wnbody").value=x.body||"";q("#wntag").value=wnTag(x.tag);q("#wndate").value=x.date||"";q("#wnsave").textContent="Simpan perubahan";q("#wnformtitle").textContent="Edit update";q("#wnform").classList.add("is-edit");q("#wnform").scrollIntoView({behavior:"smooth",block:"nearest"})}});
+  box.querySelectorAll("[data-wt]").forEach(function(b){b.onclick=function(){var x=list[+b.dataset.wt];x.active=x.active===false;draw()}});
+  box.querySelectorAll("[data-wd]").forEach(function(b){b.onclick=function(){list.splice(+b.dataset.wd,1);draw()}})}
+ function reset(){editId=null;q("#wntitle").value="";q("#wnbody").value="";q("#wntag").value="new";q("#wndate").value="";q("#wnsave").textContent="Tambah update";q("#wnformtitle").textContent="Tambah update";q("#wnform").classList.remove("is-edit")}
+ q("#wnsave").onclick=function(){var title=q("#wntitle").value.trim(),body=q("#wnbody").value.trim(),tag=wnTag(q("#wntag").value),date=q("#wndate").value||wnToday();if(!title&&!body){toast("Isi judul atau isi pemberitahuan terlebih dahulu.");return}
+  var x={id:editId||("wn_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7)),title:title,body:body,tag:tag,date:date,active:true},i=list.findIndex(function(z){return z.id===editId});
+  if(i>=0){x.active=list[i].active!==false;list[i]=x}else list.unshift(x);reset();draw()};
+ q("#wnreset").onclick=reset;
+ q("#wnall").onclick=function(){var b=q("#wnall");b.disabled=true;var changed=JSON.stringify(list)!==JSON.stringify(Array.isArray(cf.wnItems)?cf.wnItems:[]);
+  cfgSet({wnEnabled:q("#wnen").checked,wnItems:list,wnRev:(changed||!cf.wnRev)?String(Date.now()):cf.wnRev}).then(function(){toast("Pengaturan What\u2019s New tersimpan.");closeM()}).catch(function(e){b.disabled=false;er(e)})};
+ q("#wnclose").onclick=closeM;q("#wnx").onclick=closeM;draw()}
+
+/* statistik pengunjung: pencatatan (anonim) */
+function trackVisit(){
+ if(!SB_ON)return;
+ try{if(sessionStorage.getItem("bokutachi_visit_logged")==="1")return}catch(e){}
+ setTimeout(function(){
+  try{if(isAdminSession()){localStorage.setItem("bokutachi_skip_visit","1")}}catch(e){}
+  try{if(localStorage.getItem("bokutachi_skip_visit")==="1")return}catch(e){}
+  try{if(sessionStorage.getItem("bokutachi_visit_logged")==="1")return;sessionStorage.setItem("bokutachi_visit_logged","1")}catch(e){}
+  var vid="";try{vid=localStorage.getItem("bokutachi_vid")||"";if(!vid){vid=bktUuid();localStorage.setItem("bokutachi_vid",vid)}}catch(e){}
+  if(!vid)vid="s-"+bktUuid();
+  var ua=navigator.userAgent||"",device=/iPad|Tablet|PlayBook|Silk/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))?"tablet":/Mobi|iPhone|iPod|Android/i.test(ua)?"mobile":"desktop",ref="";
+  try{if(document.referrer){var h=new URL(document.referrer).hostname.replace(/^www\./,"");if(h&&h!==location.hostname)ref=h.slice(0,120)}}catch(e){}
+  sbFetch("/rest/v1/site_visits",{method:"POST",body:{visitor_id:vid,device:device,is_member:!!SB.sess,referrer:ref||null},prefer:"return=minimal"}).catch(function(){})
+ },1800)}
+
+/* statistik pengunjung: dialog admin */
+var VS_SQL=[
+"-- BOKUTACHI: statistik pengunjung (jalankan sekali di Supabase > SQL Editor)",
+"create table if not exists public.site_visits (",
+"  id bigint generated always as identity primary key,",
+"  created_at timestamptz not null default now(),",
+"  visitor_id text not null check (char_length(visitor_id) between 8 and 64),",
+"  device text not null default 'desktop' check (device in ('mobile','tablet','desktop')),",
+"  is_member boolean not null default false,",
+"  referrer text check (referrer is null or char_length(referrer) <= 120)",
+");",
+"create index if not exists site_visits_created_idx on public.site_visits (created_at desc);",
+"alter table public.site_visits enable row level security;",
+"drop policy if exists site_visits_insert on public.site_visits;",
+"create policy site_visits_insert on public.site_visits for insert to anon, authenticated with check (true);",
+"drop policy if exists site_visits_select_admin on public.site_visits;",
+"create policy site_visits_select_admin on public.site_visits for select to authenticated using (public.is_admin());",
+"grant insert on public.site_visits to anon, authenticated;",
+"grant select on public.site_visits to authenticated;",
+"",
+"create or replace function public.get_visit_stats(p_days int default 30)",
+"returns jsonb language plpgsql security definer set search_path = public as $$",
+"declare",
+"  d int := greatest(1, least(coalesce(p_days, 30), 365));",
+"  tz text := 'Asia/Jakarta';",
+"  today date := (now() at time zone 'Asia/Jakarta')::date;",
+"  start_ts timestamptz;",
+"  today_ts timestamptz;",
+"begin",
+"  if not public.is_admin() then",
+"    raise exception 'admin_only' using errcode = '42501';",
+"  end if;",
+"  start_ts := ((today - (d - 1))::timestamp) at time zone tz;",
+"  today_ts := (today::timestamp) at time zone tz;",
+"  return jsonb_build_object(",
+"    'days', d,",
+"    'total_views', (select count(*) from public.site_visits where created_at >= start_ts),",
+"    'unique_visitors', (select count(distinct visitor_id) from public.site_visits where created_at >= start_ts),",
+"    'today_views', (select count(*) from public.site_visits where created_at >= today_ts),",
+"    'today_unique', (select count(distinct visitor_id) from public.site_visits where created_at >= today_ts),",
+"    'all_time_views', (select count(*) from public.site_visits),",
+"    'all_time_unique', (select count(distinct visitor_id) from public.site_visits),",
+"    'daily', (select coalesce(jsonb_agg(jsonb_build_object('day', g.day, 'views', coalesce(v.views, 0), 'visitors', coalesce(v.visitors, 0)) order by g.day), '[]'::jsonb)",
+"      from (select generate_series((today - (d - 1))::timestamp, today::timestamp, interval '1 day')::date as day) g",
+"      left join (select (created_at at time zone tz)::date as day, count(*) as views, count(distinct visitor_id) as visitors",
+"                 from public.site_visits where created_at >= start_ts group by 1) v on v.day = g.day),",
+"    'hours', (select coalesce(jsonb_agg(jsonb_build_object('hour', h.hr, 'views', h.c) order by h.hr), '[]'::jsonb)",
+"      from (select extract(hour from (created_at at time zone tz))::int as hr, count(*) as c",
+"            from public.site_visits where created_at >= start_ts group by 1) h),",
+"    'devices', (select coalesce(jsonb_object_agg(x.device, x.c), '{}'::jsonb)",
+"      from (select device, count(*) as c from public.site_visits where created_at >= start_ts group by 1) x),",
+"    'members', jsonb_build_object(",
+"      'member', (select count(*) from public.site_visits where created_at >= start_ts and is_member),",
+"      'guest', (select count(*) from public.site_visits where created_at >= start_ts and not is_member)),",
+"    'referrers', (select coalesce(jsonb_agg(jsonb_build_object('source', r.s, 'views', r.c) order by r.c desc), '[]'::jsonb)",
+"      from (select coalesce(nullif(referrer, ''), 'Langsung') as s, count(*) as c",
+"            from public.site_visits where created_at >= start_ts group by 1 order by 2 desc limit 5) r)",
+"  );",
+"end $$;",
+"revoke all on function public.get_visit_stats(int) from public, anon;",
+"grant execute on function public.get_visit_stats(int) to authenticated;"
+].join("\n");
+function vsNum(n){return (Number(n)||0).toLocaleString("id-ID")}
+function vsDay(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||""));if(!m)return String(s||"");return (+m[3])+" "+["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][+m[2]-1]}
+function visitStatsDialog(){
+ try{localStorage.setItem("bokutachi_skip_visit","1")}catch(e){}
+ if(!SB_ON){toast("Statistik pengunjung memerlukan koneksi Supabase.");return}
+ var days=30,seq=0;
+ var o=modal('<section class="dx-wrap" role="dialog" aria-modal="true" aria-labelledby="vs-title"><header class="dx-head"><span class="dx-head-ico" aria-hidden="true">\u25a6</span><div class="dx-head-txt"><span class="dx-kicker">BOKUTACHI \u00b7 ANALYTICS</span><h2 id="vs-title">Statistik Pengunjung</h2><p>Ringkasan kunjungan ke beranda platform.</p></div><button class="dx-x" id="vsx" type="button" aria-label="Tutup">\u2715</button></header><div class="dx-body"><div class="vs-toolbar"><div class="vs-seg" role="group" aria-label="Rentang waktu"><button type="button" data-vd="7">7 hari</button><button type="button" data-vd="30" class="on">30 hari</button><button type="button" data-vd="90">90 hari</button></div><button type="button" class="dx-btn sm" id="vsrefresh">Muat ulang</button></div><div id="vsbody" aria-live="polite"></div></div><footer class="dx-foot"><button class="dx-btn pri" id="vsclose" type="button">Tutup</button></footer></section>');
+ o.querySelector(".md").classList.add("dx-popup");
+ var box=o.querySelector("#vsbody");
+ function stack(map,keys,labels){var tot=0;keys.forEach(function(k){tot+=Number(map[k])||0});if(!tot)return '<p class="vs-empty" style="margin:6px 0">Belum ada data.</p>';
+  return '<div class="vs-stack">'+keys.map(function(k){var v=Number(map[k])||0;return v?'<i data-k="'+k+'" style="width:'+(v/tot*100).toFixed(2)+'%" title="'+esc(labels[k])+'"></i>':""}).join("")+'</div><ul class="vs-legend">'+keys.map(function(k){var v=Number(map[k])||0;return '<li><i data-k="'+k+'"></i>'+esc(labels[k])+' <b>'+vsNum(v)+'</b> <span style="opacity:.65">('+Math.round(v/tot*100)+'%)</span></li>'}).join("")+'</ul>'}
+ function render(r){
+  r=r||{};var daily=Array.isArray(r.daily)?r.daily:[],maxD=1,i;daily.forEach(function(x){if(x.views>maxD)maxD=x.views});
+  var hrs=[];for(i=0;i<24;i++)hrs.push(0);(Array.isArray(r.hours)?r.hours:[]).forEach(function(x){if(x&&x.hour>=0&&x.hour<24)hrs[x.hour]=Number(x.views)||0});var maxH=Math.max.apply(null,hrs.concat([1]));
+  var dayN=Number(r.days)||days,avg=(Number(r.total_views)/dayN),refs=Array.isArray(r.referrers)?r.referrers:[],maxR=1;refs.forEach(function(x){if(x.views>maxR)maxR=x.views});
+  var h='<div class="vs-kpis"><div class="vs-kpi"><span>Kunjungan</span><b>'+vsNum(r.total_views)+'</b><small>dalam '+dayN+' hari terakhir</small></div><div class="vs-kpi"><span>Pengunjung unik</span><b>'+vsNum(r.unique_visitors)+'</b><small>\u2248 '+(avg>=10?Math.round(avg):avg.toFixed(1))+' kunjungan / hari</small></div><div class="vs-kpi"><span>Hari ini</span><b>'+vsNum(r.today_views)+'</b><small>'+vsNum(r.today_unique)+' pengunjung unik</small></div><div class="vs-kpi"><span>Sepanjang waktu</span><b>'+vsNum(r.all_time_views)+'</b><small>'+vsNum(r.all_time_unique)+' pengunjung unik</small></div></div>';
+  if(!Number(r.all_time_views))h+='<p class="vs-empty">Belum ada kunjungan tercatat. Data mulai terkumpul setelah pengunjung membuka beranda.</p>';
+  h+='<div class="vs-card"><h4>Kunjungan per hari</h4><div class="vs-bars" role="img" aria-label="Grafik kunjungan harian">'+daily.map(function(x){var v=Number(x.views)||0;return '<span class="vs-bar'+(v?'':' z')+'" style="height:'+(v?Math.max(4,Math.round(v/maxD*100)):1)+'%" title="'+esc(vsDay(x.day)+": "+v+" kunjungan, "+(Number(x.visitors)||0)+" unik")+'"></span>'}).join("")+'</div><div class="vs-axis"><span>'+esc(vsDay(daily.length?daily[0].day:""))+'</span><span>'+esc(vsDay(daily.length?daily[Math.floor((daily.length-1)/2)].day:""))+'</span><span>'+esc(vsDay(daily.length?daily[daily.length-1].day:""))+'</span></div></div>';
+  h+='<div class="vs-card"><h4>Jam ramai (WIB)</h4><div class="vs-bars" role="img" aria-label="Grafik kunjungan per jam" style="height:90px">'+hrs.map(function(v,k){return '<span class="vs-bar'+(v?'':' z')+'" style="height:'+(v?Math.max(4,Math.round(v/maxH*100)):1)+'%" title="'+esc(("0"+k).slice(-2)+":00 \u2014 "+v+" kunjungan")+'"></span>'}).join("")+'</div><div class="vs-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>';
+  h+='<div class="vs-grid2"><div class="vs-card"><h4>Perangkat</h4>'+stack(r.devices||{},["mobile","tablet","desktop"],{mobile:"Mobile",tablet:"Tablet",desktop:"Desktop"})+'</div><div class="vs-card"><h4>Anggota vs Guest</h4>'+stack({member:(r.members||{}).member,guest:(r.members||{}).guest},["member","guest"],{member:"Anggota (login)",guest:"Guest"})+'</div></div>';
+  h+='<div class="vs-card"><h4>Sumber kunjungan</h4>'+(refs.length?'<ul class="vs-ref">'+refs.map(function(x){return '<li><span>'+esc(x.source||"Langsung")+'</span><b>'+vsNum(x.views)+'</b><i style="width:'+Math.max(4,Math.round(x.views/maxR*100))+'%"></i></li>'}).join("")+'</ul>':'<p class="vs-empty" style="margin:6px 0">Belum ada data.</p>')+'</div>';
+  h+='<p class="vs-note">Satu kunjungan dihitung sekali per sesi browser. Pengunjung unik dihitung dari ID acak yang tersimpan di perangkat, tanpa alamat IP atau data pribadi. Browser yang pernah membuka Mode Admin tidak ikut dihitung.</p>';
+  box.innerHTML=h}
+ function setup(){box.innerHTML='<div class="vs-setup"><b>Tabel statistik belum dibuat</b><p>Jalankan SQL berikut sekali di Supabase (SQL Editor), lalu klik \u201cMuat ulang\u201d.</p><pre class="vs-sql" id="vssql"></pre><button class="dx-btn pri" id="vscopy" type="button">Salin SQL</button></div>';box.querySelector("#vssql").textContent=VS_SQL;
+  box.querySelector("#vscopy").onclick=function(){var done=function(){toast("SQL disalin.")},pre=box.querySelector("#vssql");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(VS_SQL).then(done,function(){selectPre(pre)});else selectPre(pre)};
+  function selectPre(pre){var rg=document.createRange();rg.selectNodeContents(pre);var sl=window.getSelection();sl.removeAllRanges();sl.addRange(rg);toast("Teks dipilih. Tekan Ctrl/Cmd+C untuk menyalin.")}}
+ function load(){var my=++seq;box.innerHTML='<p class="vs-load">Memuat data\u2026</p>';
+  sbRequireAdmin().then(function(tok){return sbFetch("/rest/v1/rpc/get_visit_stats",{method:"POST",tok:tok,body:{p_days:days}})}).then(function(r){if(my!==seq||!o.isConnected)return;if(typeof r==="string"){try{r=JSON.parse(r)}catch(e){}}render(r)}).catch(function(e){if(my!==seq||!o.isConnected)return;if(e&&(e.status===404||e.pg==="PGRST202"||e.pg==="42P01")){setup();return}box.innerHTML='<p class="vs-err">Gagal memuat statistik: '+esc((e&&(e.msg||sbMsg(e)))||"error")+'</p>'})}
+ o.querySelectorAll("[data-vd]").forEach(function(b){b.onclick=function(){days=+b.dataset.vd;o.querySelectorAll("[data-vd]").forEach(function(x){x.classList.toggle("on",x===b)});load()}});
+ o.querySelector("#vsrefresh").onclick=load;o.querySelector("#vsclose").onclick=closeM;o.querySelector("#vsx").onclick=closeM;load()}
+
+function admExtraCards(){return '<article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">\u2726</span><span class="adm-module-tag">ANNOUNCEMENT</span></div><h3>What\u2019s New</h3><p>Atur pemberitahuan update yang muncul lewat tombol ? di beranda.</p><div class="adm-module-actions"><button class="btn pri" id="wn" type="button">Kelola update</button></div></article>'+(SB_ON?'<article class="adm-module"><div class="adm-module-top"><span class="adm-module-icon">\u25a6</span><span class="adm-module-tag">ANALYTICS</span></div><h3>Statistik Pengunjung</h3><p>Pantau jumlah kunjungan, pengunjung unik, perangkat, dan jam ramai.</p><div class="adm-module-actions"><button class="btn pri" id="vs" type="button">Lihat statistik</button></div></article>':'')}
+
 function donorCfg(){
  var cf=M.d["cfg/main"]||{},list=Array.isArray(cf.donorNotices)?cf.donorNotices.slice():[],enabled=cf.donorNoticesEnabled!==false;
  var o=modal('<section class="dx-wrap" role="dialog" aria-modal="true" aria-labelledby="dn-title"><header class="dx-head"><span class="dx-head-ico" aria-hidden="true">\u2661</span><div class="dx-head-txt"><span class="dx-kicker">BOKUTACHI \u00b7 COMMUNITY</span><h2 id="dn-title">Notifikasi Donasi</h2><p>Atur ucapan terima kasih yang tampil bergantian di beranda.</p></div><button class="dx-x" id="dnx" type="button" aria-label="Tutup">\u2715</button></header><div class="dx-body"><label class="dx-switch"><input type="checkbox" id="dnen" '+(enabled?"checked":"")+'><span class="dx-track" aria-hidden="true"></span><span class="dx-switch-txt"><b>Tampilkan di beranda</b><small>Notifikasi muncul bergantian untuk pengunjung.</small></span></label><div class="dx-section-title">Daftar supporter <span class="dx-count" id="dncount">0</span></div><div id="dnlist" class="dx-rows"></div><div class="dx-section-title" id="dnformtitle">Tambah supporter</div><div class="dx-form" id="dnform"><div class="dx-fields"><div class="dx-field"><label for="dname">Username Tako / nama publik</label><input class="dx-input" id="dname" type="text" maxlength="60" placeholder="Contoh: @username"></div><div class="dx-field"><label for="dbadge">Badge pada notifikasi</label><select class="dx-input" id="dbadge"><option value="">Tanpa badge</option><option value="supporter">\u2661 Supporter</option><option value="premium_supporter">\u2726 Premium Supporter</option><option value="elite_supporter">\u265b Elite Supporter</option></select></div><div class="dx-field dx-wide"><label for="dmsg">Pesan apresiasi</label><textarea class="dx-input" id="dmsg" rows="2" maxlength="180" placeholder="Terima kasih sudah mendukung BOKUTACHI!"></textarea></div><div class="dx-field dx-wide"><label for="dimg">URL gambar / GIF (opsional)</label><input class="dx-input" id="dimg" type="url" placeholder="https://..."></div></div><div class="dx-actions"><button class="dx-btn pri" id="dnsave" type="button">Tambah supporter</button><button class="dx-btn" id="dnreset" type="button">Kosongkan form</button></div></div><p class="dx-hint">Notifikasi hanya menampilkan nama, badge pilihan Admin, dan ucapan terima kasih, tanpa nominal donasi.</p></div><footer class="dx-foot"><button class="dx-btn" id="dnclose" type="button">Tutup</button><button class="dx-btn pri" id="dnall" type="button">Simpan pengaturan</button></footer></section>');
@@ -1793,7 +2084,7 @@ function renderHome(){scr="home";closeM();document.documentElement.lang=LC[UI];
  var nmField=document.getElementById("nm"),sxField=document.getElementById("sx"),photoField=document.getElementById("ph");if(nmField)nmField.value=cand.name;if(sxField)sxField.value=cand.sx;
  var sexPicker=document.getElementById("sex-picker"),sexTrigger=document.getElementById("sex-picker-trigger"),sexValue=document.getElementById("sex-picker-value");if(sexPicker&&sexTrigger&&sxField){sxField.value=cand.sx||"Male";sexValue.textContent=sxField.value==="Female"?T("sexF"):T("sexM");sexPicker.querySelectorAll("[data-sex]").forEach(function(opt){opt.setAttribute("aria-selected",String(opt.dataset.sex===sxField.value));opt.onclick=function(){sxField.value=opt.dataset.sex;sexValue.textContent=opt.textContent.trim();sexPicker.classList.remove("is-open");sexTrigger.setAttribute("aria-expanded","false");sexPicker.querySelectorAll("[data-sex]").forEach(function(x){x.setAttribute("aria-selected",String(x===opt))})}});sexTrigger.onclick=function(){var open=sexPicker.classList.toggle("is-open");sexTrigger.setAttribute("aria-expanded",String(open))}}
  if(photoField)photoField.onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cand.photo=r.result};r.readAsDataURL(f)};
- var guestLogin=document.getElementById("guest-info-login");if(guestLogin)guestLogin.onclick=function(){sbLoginForm(false,"login")};document.getElementById("go").onclick=start;var lb=document.getElementById("home-leaderboard");if(lb)lb.onclick=function(){if(!SB.sess){sbLoginForm(false,"login");return}memberFeatureDialog("leaderboard")};bindUl(app);renderPk();loadGuestPackageAccess();showAdm();bindHomeAccess();setTimeout(scheduleHomePopups,260)}
+ var guestLogin=document.getElementById("guest-info-login");if(guestLogin)guestLogin.onclick=function(){sbLoginForm(false,"login")};document.getElementById("go").onclick=start;var lb=document.getElementById("home-leaderboard");if(lb)lb.onclick=function(){if(!SB.sess){sbLoginForm(false,"login");return}memberFeatureDialog("leaderboard")};bindUl(app);renderPk();loadGuestPackageAccess();showAdm();bindHomeAccess();mountWhatsNew();trackVisit();if(SB_LOCAL_FILE&&!window.__localNote){window.__localNote=1;setTimeout(function(){toast("Mode lokal (file): tidak terhubung ke server.")},900)}setTimeout(scheduleHomePopups,260)}
 function start(){if(!SB_ON){startCore();return}if(SB.sess){if(isAdminSession()){startCore();return}sbTok().then(sbAccountAccess).then(function(access){if(!access.admin&&access.status!=="approved"){toast("Akun Anda belum aktif untuk memulai ujian.");return}if(!pid||!canAccessPackage(pid)){renderPk();toast("Paket ini tidak tersedia untuk kategori akun Anda.");return}startCore()}).catch(function(e){toast("Akses akun tidak dapat diverifikasi: "+(e.msg||sbMsg(e)))});return}guestSettingsLoad().then(function(settings){guestEnabled=settings.enabled;guestAllowedPackageIds=settings.packageIds;guestAccessLoaded=true;if(!settings.enabled){toast("Akses Guest sedang dinonaktifkan oleh Admin.");renderPk();return}if(!pid||!canAccessPackage(pid)){renderPk();toast("Paket ini tidak tersedia untuk Guest. Silakan pilih paket yang dibuka Admin.");return}startCore()}).catch(function(e){toast("Akses Guest tidak dapat diverifikasi. Coba lagi: "+(e.msg||sbMsg(e)))})}
 function startCore(){stopDonorNotices();examRunId=bktUuid();examResultSavingFor="";examResultSavePromise=null;if(SB_ON&&(!SB.first||!SB.auth)){toast(SB.st==="offline"||SB.st==="error"?"Tidak dapat memulai ujian: data server belum berhasil dimuat. Periksa koneksi dan coba lagi.":"Data soal belum tersedia di Supabase. Minta admin menyelesaikan migrasi terlebih dahulu.");return}if(!pkReady){toast(T("t_load"));return}lkSeen=false;var nmField=document.getElementById("nm"),sxField=document.getElementById("sx");cand.name=nmField?nmField.value.trim()||"PESERTA LATIHAN":"BOKUTACHI GUEST";cand.sx=sxField?sxField.value:"Male";cand.reg=String(Math.floor(1e7+Math.random()*9e7));
  var it=pItems(pid);if(!it.length){toast(T("t_pick"));return}
