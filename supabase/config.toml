@@ -1,0 +1,2 @@
+[functions.reject-member-registration]
+verify_jwt = true
