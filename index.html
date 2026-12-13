@@ -1165,7 +1165,13 @@ function renderSushiDashCard(){
  if(!SB.sess)audiencePromise=Promise.resolve({admin:false,audience:"guest"});
  else audiencePromise=sbTok().then(function(tok){return sbIsAdmin(tok).then(function(a){if(a==="yes")return {admin:true,audience:"admin"};return sbDonorEntitlement(tok,SB.sess.user_id).then(function(d){return {admin:false,audience:d.active?"supporter":"member"}})})});
  sbFetch("/rest/v1/sushi_dash_settings?select=enabled,allowed_audiences&id=eq.1").then(function(rows){if(!grid.isConnected||!Array.isArray(rows)||!rows.length)return;var settings=rows[0];return audiencePromise.then(function(who){if(!grid.isConnected)return;var allowed=Array.isArray(settings.allowed_audiences)?settings.allowed_audiences:[];if(!who.admin&&(!settings.enabled||allowed.indexOf(who.audience)<0))return;
-  var b=document.createElement("button");b.type="button";b.className="pkc sushi-dash-pkc";b.innerHTML='<span class="pki">🍣</span><b>Sushi Dash</b><span class="mut">500 kosakata · 25 stage</span>'+(who.admin&&!settings.enabled?'<span class="mut">Nonaktif · khusus Admin</span>':'<span class="mut">Game kosakata Jepang</span>');b.setAttribute("aria-label","Buka Sushi Dash");b.onclick=function(){window.location.href="https://fajrintsf.github.io/sushi-dash.html"};var host=grid.querySelector(".pk-page")||grid;host.appendChild(b);
+  var b=document.createElement("button");b.type="button";b.className="pkc sushi-dash-pkc";b.innerHTML='<span class="pki">🍣</span><b>Sushi Dash</b><span class="mut">500 kosakata · 25 stage</span>'+(who.admin&&!settings.enabled?'<span class="mut">Nonaktif · khusus Admin</span>':'<span class="mut">Game kosakata Jepang</span>');b.setAttribute("aria-label","Buka Sushi Dash");b.onclick=function(){window.location.href="https://fajrintsf.github.io/sushi-dash.html"};
+  /* Masukkan Sushi Dash sebagai satu item terakhir ke daftar paket, lalu bangun ulang pagination yang sama. */
+  var cards=[].map.call(grid.querySelectorAll(".pk-page .pkc:not(.sushi-dash-pkc)"),function(card){return card.outerHTML});
+  if(!cards.length)return;
+  cards.push(b.outerHTML);grid.className="pkg pkg-paged";grid.innerHTML=pkPagerHtml(cards);
+  [].forEach.call(grid.querySelectorAll(".pkc[data-p]"),function(card){card.onclick=function(){pid=card.dataset.p;[].forEach.call(grid.querySelectorAll(".pkc[data-p]"),function(x){x.classList.toggle("on",x===card)});rc()}});
+  var visiblePacks=packs.filter(function(p){return p.items.length&&!p.hidden&&canAccessPackage(p)});pkPagerBind(grid,visiblePacks);rc();
  })}).catch(function(e){console.warn("BOKUTACHI Sushi Dash card:",e&&e.message||e)});
 }
 function renderPk(){renderPkBase();renderSushiDashCard()}
