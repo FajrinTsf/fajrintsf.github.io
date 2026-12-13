@@ -467,7 +467,7 @@ window.__KD_MANUAL_MOUNT__ = true;
  var SB_KEY="sb_publishable_I4iC9lZciEANOZNeS63KWg_0wTi4e-i";
  var SESSION_KEY="bokutachi_auth_session_v1",GAME_ID="sushi-dash";
  var STORE_KEYS=["bokutachi_sushi_kotoba_progress_v1","bokutachi_kanji_dash_best","bokutachi_kanji_dash_coins","bokutachi_kanji_dash_unlocked","bokutachi_kanji_dash_char","bokutachi_kanji_dash_themes","bokutachi_kanji_dash_theme","bokutachi_kanji_dash_lang"];
- var store=Object.create(null),userId="",accessToken="",saveTimer=null,saveChain=Promise.resolve(),mounted=false,isAdmin=false;
+ var store=Object.create(null),userId="",accessToken="",saveTimer=null,saveChain=Promise.resolve(),mounted=false,isAdmin=false,isResetting=false;
  var originalGet=Storage.prototype.getItem,originalSet=Storage.prototype.setItem,originalRemove=Storage.prototype.removeItem;
  function isGameKey(k){return STORE_KEYS.indexOf(String(k))>=0}
  Storage.prototype.getItem=function(k){if(this===window.localStorage&&userId&&isGameKey(k))return Object.prototype.hasOwnProperty.call(store,k)?store[k]:null;return originalGet.call(this,k)};
@@ -485,8 +485,8 @@ window.__KD_MANUAL_MOUNT__ = true;
  function adminCheck(){if(!accessToken)return Promise.resolve(false);return req("/rest/v1/rpc/is_admin",accessToken,"POST",{}).then(function(v){return v===true||v==="true"},function(){return false})}
  function readSettings(){return req("/rest/v1/sushi_dash_settings?select=id,enabled,allowed_audiences&id=eq.1",accessToken||null).then(function(rows){if(!Array.isArray(rows)||!rows.length)throw new Error("Pengaturan Sushi Dash belum dibuat. Jalankan SQL instalasi terbaru.");return rows[0]})}
  function loadState(){if(!userId)return Promise.resolve();return req("/rest/v1/sushi_dash_progress?select=state&user_id=eq."+encodeURIComponent(userId)+"&game_id=eq."+GAME_ID,accessToken).then(function(rows){store=Object.create(null);if(Array.isArray(rows)&&rows[0]&&rows[0].state&&typeof rows[0].state==="object"){Object.keys(rows[0].state).forEach(function(k){if(isGameKey(k)&&typeof rows[0].state[k]==="string")store[k]=rows[0].state[k]})}})}
- function queueSave(){if(!userId||!accessToken)return;if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,900)}
- function flushSave(){if(saveTimer){clearTimeout(saveTimer);saveTimer=null}if(!userId||!accessToken)return Promise.resolve();var snap={};Object.keys(store).forEach(function(k){if(isGameKey(k))snap[k]=store[k]});var row={user_id:userId,game_id:GAME_ID,state:snap,updated_at:new Date().toISOString()};saveChain=saveChain.catch(function(){}).then(function(){return req("/rest/v1/sushi_dash_progress?on_conflict=user_id,game_id",accessToken,"POST",row,"resolution=merge-duplicates,return=minimal")});return saveChain}
+ function queueSave(){if(isResetting||!userId||!accessToken)return;if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,900)}
+ function flushSave(){if(saveTimer){clearTimeout(saveTimer);saveTimer=null}if(isResetting||!userId||!accessToken)return Promise.resolve();var snap={};Object.keys(store).forEach(function(k){if(isGameKey(k))snap[k]=store[k]});var row={user_id:userId,game_id:GAME_ID,state:snap,updated_at:new Date().toISOString()};saveChain=saveChain.catch(function(){}).then(function(){if(isResetting)return;return req("/rest/v1/sushi_dash_progress?on_conflict=user_id,game_id",accessToken,"POST",row,"resolution=merge-duplicates,return=minimal")});return saveChain}
  function renderAdmin(settings){var panel=el("sd-admin");if(!panel)return;var allowed=settings.allowed_audiences||[];panel.hidden=false;panel.innerHTML='<div class="sd-admin-card"><h2>Pengaturan Admin · Sushi Dash</h2><p>Pengaturan akses mengikuti kategori paket soal BOKUTACHI.</p><label class="sd-check"><input id="sd-enabled" type="checkbox" '+(settings.enabled?'checked':'')+'> Aktifkan Sushi Dash</label><div class="sd-tier-list"><b>Siapa yang boleh bermain?</b>'+[['guest','Guest (tanpa login)'],['member','Login / Member'],['supporter','Supporter (semua tingkatan)']].map(function(t){return '<label class="sd-check"><input type="checkbox" class="sd-audience" value="'+t[0]+'" '+(allowed.indexOf(t[0])>=0?'checked':'')+'> '+t[1]+'</label>'}).join('')+'</div><button class="sd-save" id="sd-save">Simpan Pengaturan</button><span id="sd-admin-status" role="status"></span></div>';
   el("sd-save").onclick=function(){var b=this;b.disabled=true;var audiences=[].slice.call(panel.querySelectorAll(".sd-audience:checked")).map(function(x){return x.value});var next={enabled:!!el("sd-enabled").checked,allowed_audiences:audiences,updated_at:new Date().toISOString()};req("/rest/v1/sushi_dash_settings?id=eq.1",accessToken,"PATCH",next,"return=minimal").then(function(){el("sd-admin-status").textContent="Pengaturan berhasil disimpan.";b.disabled=false}).catch(function(e){el("sd-admin-status").textContent="Gagal menyimpan: "+e.message;b.disabled=false})}
  }
@@ -495,7 +495,22 @@ window.__KD_MANUAL_MOUNT__ = true;
   if((settings.allowed_audiences||[]).indexOf(audience)<0){show('<div class="sd-message"><h2>Login diperlukan</h2><p>Admin belum membuka akses Sushi Dash untuk Guest. Silakan login ke BOKUTACHI, lalu buka game kembali.</p><a href="https://fajrintsf.github.io/">Login / Kembali ke BOKUTACHI</a></div>');return Promise.resolve(false)}return Promise.resolve(true)
  }
  function boot(){show('<div class="sd-message"><h2>Memeriksa akses Sushi Dash…</h2><p>Mohon tunggu sebentar.</p></div>');session().then(function(){return adminCheck()}).then(function(admin){isAdmin=admin;return readSettings()}).then(function(settings){return accessGate(settings).then(function(ok){return ok?loadState().then(function(){hideGate();if(window.BokutachiSushiDash){window.BokutachiSushiDash.mount(el("kd-app-root"));mounted=true}}):false})}).catch(function(e){show('<div class="sd-message"><h2>Akses Sushi Dash belum tersedia</h2><p>'+esc(e.message||"Terjadi kesalahan saat memeriksa akun.")+'</p><a href="https://fajrintsf.github.io/">Login / Kembali ke BOKUTACHI</a></div>')})}
- window.SushiDashBridge={boot:boot,flush:flushSave,reset:function(){if(userId){STORE_KEYS.forEach(function(k){delete store[k]});flushSave().then(function(){location.reload()})}else{STORE_KEYS.forEach(function(k){originalRemove.call(localStorage,k)});location.reload()}}};
+ window.SushiDashBridge={boot:boot,flush:flushSave,reset:function(){
+  if(!userId){STORE_KEYS.forEach(function(k){originalRemove.call(localStorage,k)});location.reload();return}
+  if(isResetting)return;
+  isResetting=true;
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null}
+  STORE_KEYS.forEach(function(k){delete store[k]});
+  /* Finish any save already in flight before deleting, and block pagehide/debounce saves from recreating the row. */
+  saveChain=saveChain.catch(function(){}).then(function(){
+   return req("/rest/v1/sushi_dash_progress?user_id=eq."+encodeURIComponent(userId)+"&game_id=eq."+encodeURIComponent(GAME_ID),accessToken,"DELETE",undefined,"return=minimal");
+  });
+  saveChain.then(function(){location.reload()}).catch(function(err){
+   isResetting=false;
+   var msg="Gagal menghapus progres dari server. Progres belum dipastikan terhapus. Coba lagi.\n\nDetail: "+(err&&err.message?err.message:"Kesalahan jaringan");
+   window.alert(msg);
+  });
+ }};
  window.addEventListener("pagehide",function(){flushSave()});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushSave()});
 })();
 </script>
