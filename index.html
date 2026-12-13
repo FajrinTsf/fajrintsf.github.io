@@ -1471,28 +1471,44 @@ function sbWarm(ids,prog){var m=sbMissing(ids),n=0,tot=m.length,fail=0;if(!tot)r
     var tokP=SB.sess?sbTok().catch(function(){return ""}):Promise.resolve("");return tokP.then(function(tok){var opts=tok?{tok:tok,ms:90000}:{ms:90000};return sbFetch("/rest/v1/kv?select=data&path=eq."+encodeURIComponent("blobs/"+id),opts)}).then(function(r){var d=r&&r[0]&&r[0].data&&r[0].data.d;if(!d)throw 0;saved[id]=1;kset("b:"+id,d).catch(function(){});return d})
   }).then(function(d){BL[id]=d},function(){fail++;delete SB.tried[id]}).then(function(){n++;if(prog)prog(n,tot);return one()})}
  return Promise.all([one(),one(),one()]).then(function(){return {fail:fail}})}
-// --- sinkronisasi dari server ke M.d (dipakai peserta dan admin) ---
+// --- sinkronisasi hemat: cek metadata kecil, unduh hanya baris yang berubah ---
 function sbParseKvData(d){if(typeof d==="string"){try{return JSON.parse(d)}catch(e){return null}}return d}
 function sbSync(force){if(!SB_ON)return Promise.resolve(false);var authKey=SB.sess?(SB.sess.user_id||SB.sess.email||"1"):"";if(!force&&SB.busy&&SB.busyAuth===authKey)return SB.busy;var t0=Date.now();SB.busyAuth=authKey;
- var req=LD.ready.then(function(){var tokP=SB.sess?sbTok():Promise.resolve("");return tokP.then(function(tok){var opts=tok?{tok:tok}:{};return sbFetch("/rest/v1/kv?select=path,data&or="+encodeURIComponent("(path.like.packs/*,path.eq.cfg/main,path.eq.meta/info)"),opts).then(function(rows){return {rows:rows,hadTok:!!tok}})})}).then(function(res){
+ var req=LD.ready.then(function(){var tokP=SB.sess?sbTok():Promise.resolve("");return tokP.then(function(tok){var opts=tok?{tok:tok}:{},full=!!force;return kget("kv_versions").catch(function(){return null}).then(function(savedVersions){
+   full=full||!savedVersions||typeof savedVersions!=="object";
+   if(full)return sbFetch("/rest/v1/kv?select=path,data,updated_at&or="+encodeURIComponent("(path.like.packs/*,path.eq.cfg/main,path.eq.meta/info)"),opts).then(function(rows){return {rows:rows,versions:null,hadTok:!!tok,full:true}});
+   return sbFetch("/rest/v1/kv?select=path,updated_at&or="+encodeURIComponent("(path.like.packs/*,path.eq.cfg/main,path.eq.meta/info)"),opts).then(function(metaRows){
+    var versions={},changed=[],old=savedVersions||{}; (metaRows||[]).forEach(function(r){if(!r||!r.path)return;versions[r.path]=r.updated_at||"";if(old[r.path]!==versions[r.path]||(r.path==="meta/info"&&SB.meta==null))changed.push(r.path)});
+    var removed=Object.keys(old).filter(function(p){return !Object.prototype.hasOwnProperty.call(versions,p)});
+    return Promise.all(changed.map(function(p){return sbFetch("/rest/v1/kv?select=path,data,updated_at&path=eq."+encodeURIComponent(p),opts).then(function(rows){return {path:p,row:rows&&rows[0]||null}})})).then(function(items){return {items:items,versions:versions,removed:removed,hadTok:!!tok,full:false}})
+   });
+  })})}).then(function(res){
   if(SB.busy===req){SB.busy=null;SB.busyAuth=""}SB.first=true;if(SB.lastW>t0)return true;
-  var rows=res&&res.rows;if(!Array.isArray(rows))throw {code:"server_response_invalid",msg:"Format respons kv dari server tidak valid."};
-  var meta=null,cfg=null,pk={};rows.forEach(function(r){if(!r||!r.path)return;var d=sbParseKvData(r.data);if(r.path==="meta/info")meta=d;else if(r.path==="cfg/main")cfg=d;else if(/^packs\//.test(r.path)&&d&&typeof d==="object")pk[r.path]=d});
-  var pkCount=Object.keys(pk).length;
-  SB.meta=meta;SB.auth=!!meta||pkCount>0;SB.st=SB.auth?"ok":"empty";
-  SB.syncErr=(SB.auth&&pkCount===0)?(res.hadTok?"Respons kv HTTP 200 tetapi 0 baris packs/* dikembalikan meski metadata server ada. Periksa kebijakan RLS SELECT pada tabel public.kv atau isi paket di Supabase.":"Data paket (packs/*) tidak dikembalikan pada mode anonim."):"";
-  if(SB.auth){Object.keys(M.d).forEach(function(k){if(/^packs\//.test(k)&&!pk[k])delete M.d[k]});Object.keys(pk).forEach(function(k){M.d[k]=pk[k]});if(cfg)M.d["cfg/main"]=cfg;else delete M.d["cfg/main"];M._u=Date.now();persist()}
-  pkReady=true;subs.forEach(function(x){snap(x[0],x[1])});applyHomeBg();
-  return sbWarm([M.d["cfg/main"]&&M.d["cfg/main"].homeBg,M.d["cfg/main"]&&M.d["cfg/main"].menuAud,M.d["cfg/main"]&&M.d["cfg/main"].maintenanceImage]).then(function(){applyHomeBg();return true})
- },function(e){if(SB.busy===req){SB.busy=null;SB.busyAuth=""}SB.st=(e.code==="offline"||e.code==="jaringan")?"offline":"error";SB.syncErr=e&&(e.msg||sbMsg(e))||"Gagal menyinkronkan data dari server.";SB.first=true;if(e&&e.code==="login_ulang")unlocked=false;if(!pkReady){pkReady=true}subs.forEach(function(x){snap(x[0],x[1])});
-  if(!SB.warned){SB.warned=true;toast(T("sb_off")+" ("+ec(e)+")")}return false});
+  var pk={},meta=SB.meta,cfg=M.d["cfg/main"]||null;
+  if(res.full){var rows=res.rows;if(!Array.isArray(rows))throw {code:"server_response_invalid",msg:"Format respons kv dari server tidak valid."};
+   rows.forEach(function(r){if(!r||!r.path)return;var d=sbParseKvData(r.data);if(r.path==="meta/info")meta=d;else if(r.path==="cfg/main")cfg=d;else if(/^packs\//.test(r.path)&&d&&typeof d==="object")pk[r.path]=d});
+   var versions={};rows.forEach(function(r){if(r&&r.path)versions[r.path]=r.updated_at||""});
+   return kset("kv_versions",versions).catch(function(){}).then(function(){return applyRows(pk,cfg,meta,true,res.hadTok)});
+  }
+  (res.removed||[]).forEach(function(p){if(/^packs\//.test(p))delete M.d[p];else if(p==="cfg/main"){delete M.d[p];cfg=null}else if(p==="meta/info")meta=null});
+  (res.items||[]).forEach(function(x){var r=x.row;if(!r){if(/^packs\//.test(x.path))delete M.d[x.path];else if(x.path==="cfg/main"){delete M.d[x.path];cfg=null}else if(x.path==="meta/info")meta=null;return}var d=sbParseKvData(r.data);if(x.path==="meta/info")meta=d;else if(x.path==="cfg/main")cfg=d;else if(/^packs\//.test(x.path)&&d&&typeof d==="object")pk[x.path]=d});
+  return kset("kv_versions",res.versions||{}).catch(function(){}).then(function(){return applyRows(pk,cfg,meta,false,res.hadTok)});
+  function applyRows(changedPacks,newCfg,newMeta,isFull,hadTok){
+   if(isFull){SB.meta=newMeta;SB.auth=!!newMeta||Object.keys(changedPacks).length>0;SB.st=SB.auth?"ok":"empty";SB.syncErr=(SB.auth&&Object.keys(changedPacks).length===0)?(hadTok?"Respons kv HTTP 200 tetapi 0 baris packs/* dikembalikan meski metadata server ada. Periksa kebijakan RLS SELECT pada tabel public.kv atau isi paket di Supabase.":"Data paket (packs/*) tidak dikembalikan pada mode anonim."):"";
+    Object.keys(M.d).forEach(function(k){if(/^packs\//.test(k)&&!changedPacks[k])delete M.d[k]});
+   }else{SB.meta=newMeta;SB.auth=SB.auth||!!newMeta||Object.keys(M.d).some(function(k){return /^packs\//.test(k)});SB.st=SB.auth?"ok":"empty";SB.syncErr=""}
+   Object.keys(changedPacks).forEach(function(k){M.d[k]=changedPacks[k]});
+   if(newCfg)M.d["cfg/main"]=newCfg;else if(isFull||((res.removed||[]).indexOf("cfg/main")>=0))delete M.d["cfg/main"];
+   M._u=Date.now();return persist().then(function(){pkReady=true;subs.forEach(function(x){snap(x[0],x[1])});applyHomeBg();return sbWarm(isFull?sbAllBlobIds():[].concat.apply([],Object.keys(changedPacks).map(function(k){return blobIds((changedPacks[k]||{}).items)})).concat(cfgBlobIds())).then(function(){applyHomeBg();return true})});
+  }
+ },function(e){if(SB.busy===req){SB.busy=null;SB.busyAuth=""}SB.st=(e.code==="offline"||e.code==="jaringan")?"offline":"error";SB.syncErr=e&&(e.msg||sbMsg(e))||"Gagal menyinkronkan data dari server.";SB.first=true;if(e&&e.code==="login_ulang")unlocked=false;if(!pkReady)pkReady=true;subs.forEach(function(x){snap(x[0],x[1])});if(!SB.warned){SB.warned=true;toast(T("sb_off")+" ("+ec(e)+")")}return false});
  SB.busy=req;return req}
 function sbBoot(){if(!SB_ON)return Promise.resolve(false);if(SB.tm)return Promise.resolve(!!SB.sess);
  SB.restoreStatus="";SB.restoreError=null;
  var ready=sbRestoreSession().catch(function(e){console.error("BOKUTACHI: gagal memulihkan sesi Supabase",e);if(e.code!=="offline"&&e.code!=="jaringan")toast("Sesi tidak dapat dipulihkan: "+(e.msg||sbMsg(e)))}).then(function(){if(!SB.sess)return false;return sbTok().then(sbAccountAccess).then(function(access){if(access.admin||access.status==="approved")return true;SB.restoreStatus=access.status;return sbOut().then(function(){return false})}).catch(function(e){SB.restoreStatus="unavailable";SB.restoreError=e;return sbOut().then(function(){return false})})});
  ready.then(function(){return sbSync()}).then(applyMaintenanceGate);
  var idle=function(){return !document.hidden&&!!document.getElementById("go")&&!unlocked};
- SB.tm=setInterval(function(){if(idle())sbSync().then(applyMaintenanceGate)},60000);document.addEventListener("visibilitychange",function(){if(idle())sbSync().then(applyMaintenanceGate)});return ready}
+ SB.tm=setInterval(function(){if(idle())sbSync().then(applyMaintenanceGate)},300000);document.addEventListener("visibilitychange",function(){if(idle())sbSync().then(applyMaintenanceGate)});return ready}
 // --- migrasi data yang ada di browser/HTML ke Supabase (sekali, oleh admin) ---
 function sbMigrate(mode,prog){
  if(!SB_ON)return Promise.reject({code:"supabase_nonaktif"});
