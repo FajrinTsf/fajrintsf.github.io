@@ -1350,7 +1350,7 @@ function snap(c,n){var ks=Object.keys(M.d).filter(function(k){return k.indexOf(c
 // ===== SUPABASE: penyimpanan soal di server (tabel public.kv: path, data jsonb, updated_at) =====
 // Aturan: peserta hanya MEMBACA memakai Publishable Key. Semua TULIS memakai token login admin (Supabase Auth)
 // dan ditegakkan oleh RLS di database. Pemeriksaan di JavaScript ini hanya untuk tampilan, bukan pengaman utama.
-var SB={sess:null,profile:null,donor:{active:false,tier:null},restoreStatus:"",restoreError:null,tried:{},first:false,auth:false,meta:null,lastW:0,noUp:false,st:"idle",warned:false,tm:null,busy:null,busyAuth:"",syncErr:"",adm:""};
+var SB={sess:null,profile:null,donor:{active:false,tier:null},restoreStatus:"",restoreError:null,tried:{},first:false,auth:false,meta:null,lastW:0,lastSyncAt:0,noUp:false,st:"idle",warned:false,tm:null,busy:null,busyAuth:"",syncErr:"",adm:""};
 var SB_SESSION_KEY="bokutachi_auth_session_v1";
 try{localStorage.removeItem("bokutachi_test_data_isolated")}catch(e){}
 function sbKeyOk(k){if(/^sb_secret_/i.test(k))return false;if(/^eyJ/.test(k)){try{var p=JSON.parse(atob(k.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));if(p.role==="service_role")return false}catch(e){}}return true}
@@ -1473,7 +1473,7 @@ function sbWarm(ids,prog){var m=sbMissing(ids),n=0,tot=m.length,fail=0;if(!tot)r
  return Promise.all([one(),one(),one()]).then(function(){return {fail:fail}})}
 // --- sinkronisasi hemat: cek metadata kecil, unduh hanya baris yang berubah ---
 function sbParseKvData(d){if(typeof d==="string"){try{return JSON.parse(d)}catch(e){return null}}return d}
-function sbSync(force){if(!SB_ON)return Promise.resolve(false);var authKey=SB.sess?(SB.sess.user_id||SB.sess.email||"1"):"";if(!force&&SB.busy&&SB.busyAuth===authKey)return SB.busy;var t0=Date.now();SB.busyAuth=authKey;
+function sbSync(force){if(!SB_ON)return Promise.resolve(false);var authKey=SB.sess?(SB.sess.user_id||SB.sess.email||"1"):"";if(!force&&SB.busy&&SB.busyAuth===authKey)return SB.busy;var t0=Date.now(),sharedSyncAt=0;if(!force){try{sharedSyncAt=+(localStorage.getItem("bokutachi_sync_check_at")||0)}catch(e){}if(sharedSyncAt>SB.lastSyncAt)SB.lastSyncAt=sharedSyncAt;if(SB.lastSyncAt&&t0-SB.lastSyncAt<900000)return Promise.resolve(true)}SB.lastSyncAt=t0;try{localStorage.setItem("bokutachi_sync_check_at",String(t0))}catch(e){}SB.busyAuth=authKey;
  var req=LD.ready.then(function(){var tokP=SB.sess?sbTok():Promise.resolve("");return tokP.then(function(tok){var opts=tok?{tok:tok}:{},full=!!force;return kget("kv_versions").catch(function(){return null}).then(function(savedVersions){
    full=full||!savedVersions||typeof savedVersions!=="object";
    if(full)return sbFetch("/rest/v1/kv?select=path,data,updated_at&or="+encodeURIComponent("(path.like.packs/*,path.eq.cfg/main,path.eq.meta/info)"),opts).then(function(rows){return {rows:rows,versions:null,hadTok:!!tok,full:true}});
@@ -1508,7 +1508,7 @@ function sbBoot(){if(!SB_ON)return Promise.resolve(false);if(SB.tm)return Promis
  var ready=sbRestoreSession().catch(function(e){console.error("BOKUTACHI: gagal memulihkan sesi Supabase",e);if(e.code!=="offline"&&e.code!=="jaringan")toast("Sesi tidak dapat dipulihkan: "+(e.msg||sbMsg(e)))}).then(function(){if(!SB.sess)return false;return sbTok().then(sbAccountAccess).then(function(access){if(access.admin||access.status==="approved")return true;SB.restoreStatus=access.status;return sbOut().then(function(){return false})}).catch(function(e){SB.restoreStatus="unavailable";SB.restoreError=e;return sbOut().then(function(){return false})})});
  ready.then(function(){return sbSync()}).then(applyMaintenanceGate);
  var idle=function(){return !document.hidden&&!!document.getElementById("go")&&!unlocked};
- SB.tm=setInterval(function(){if(idle())sbSync().then(applyMaintenanceGate)},300000);document.addEventListener("visibilitychange",function(){if(idle())sbSync().then(applyMaintenanceGate)});return ready}
+ SB.tm=setInterval(function(){if(idle())sbSync().then(applyMaintenanceGate)},900000);document.addEventListener("visibilitychange",function(){if(idle())sbSync().then(applyMaintenanceGate)});return ready}
 // --- migrasi data yang ada di browser/HTML ke Supabase (sekali, oleh admin) ---
 function sbMigrate(mode,prog){
  if(!SB_ON)return Promise.reject({code:"supabase_nonaktif"});
