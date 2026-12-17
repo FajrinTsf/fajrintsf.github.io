@@ -85,7 +85,7 @@ button{font:inherit;cursor:pointer}
 .pkc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:96px;padding:14px;border:2px solid var(--mut);border-radius:14px;background:var(--bg);color:var(--ink);transition:transform .15s,border-color .15s,background .15s}
 .pkc:hover{border-color:var(--gr);transform:translateY(-2px)}
 .pkc.on{border-color:var(--gr);background:var(--soft);box-shadow:0 0 0 2px var(--gr)}
-.sushi-dash-pkc{border-color:rgba(220,90,125,.72);background:linear-gradient(145deg,rgba(220,90,125,.10),var(--bg));cursor:pointer}.sushi-dash-pkc:hover{border-color:#dc5a7d}.sushi-dash-pkc .pki{background:#dc5a7d}
+.sushi-dash-pkc{border-color:rgba(220,90,125,.72);background:linear-gradient(145deg,rgba(220,90,125,.10),var(--bg));cursor:pointer}.sushi-dash-pkc:hover{border-color:#dc5a7d}.sushi-dash-pkc .pki{background:#dc5a7d}.pkc.is-supporter-locked{border-color:rgba(255,143,199,.48);background:linear-gradient(145deg,rgba(255,143,199,.12),var(--bg));cursor:pointer}.pkc.is-supporter-locked:hover{border-color:#ff8fc7}.pkc.is-supporter-locked .pki{background:#b66a9b}.pkc.is-supporter-locked .pk-access-tag{margin-top:2px}
 .pkc b{font-size:1.02rem;line-height:1.25}.pkc .mut{font-size:.85rem}
 .pki{width:26px;height:26px;border-radius:50%;background:var(--gr);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}
 .cert{padding-bottom:60px}.cert::after{content:"© 2026 BOKUTACHI · SIMULASI JFT | Semua Hak Dilindungi";position:absolute;left:24px;right:24px;bottom:14px;padding-top:8px;border-top:1px solid #cbd5e1;text-align:right;font-size:.82rem;font-weight:900;letter-spacing:.12em;color:#475569;pointer-events:none}
@@ -1114,32 +1114,50 @@ function getPackageAccessAudiences(packId){var cf=(M&&M.d&&M.d["cfg/main"])||{},
 function accessAudienceLabel(list){var names={guest:"Guest",member:"Member",supporter:"Supporter"};list=Array.isArray(list)?list:[];if(!list.length)return "Hanya Admin";if(list.length===PACKAGE_AUDIENCES.length)return "Semua Pengguna";return list.map(function(a){return names[a]||a}).join(" · ")}
 function isDonorSession(){return !!(SB_ON&&SB.sess&&SB.donor&&SB.donor.active)}
 function canAccessPackage(pack){var id=typeof pack==="string"?pack:(pack&&pack.id);if(!id)return false;if(!SB_ON||isAdminSession())return true;var aud=getPackageAccessAudiences(id);if(!SB.sess){if(aud.indexOf("guest")<0)return false;return guestAllowedPackageIds===null||guestAllowedPackageIds.indexOf(id)>=0}return aud.indexOf(isDonorSession()?"supporter":"member")>=0}
-function renderPkBase(){if(pv){pkList();return}var s=document.getElementById("pk");if(!s)return;s.className="pkg";if(!pkReady){s.innerHTML='<div class="mut">'+T("pk_load")+'</div>';rc();return}var guest=SB_ON&&!SB.sess;if(guest&&!guestAccessLoaded){s.innerHTML='<div class="mut">Memuat paket Guest…</div>';rc();return}var l=packs.filter(function(p){return p.items.length&&!p.hidden&&canAccessPackage(p)});
+function isSupporterOnlyPackage(packId){var aud=getPackageAccessAudiences(packId);return aud.indexOf("supporter")>=0&&aud.indexOf("member")<0&&aud.indexOf("guest")<0}
+function isRegularMemberSession(){return !!(SB_ON&&SB.sess&&!isDonorSession()&&!isAdminSession())}
+function homeDisplayPackages(){
+ var display=packs.filter(function(p){return p.items.length&&!p.hidden&&(canAccessPackage(p)||(isRegularMemberSession()&&isSupporterOnlyPackage(p.id)))});
+ /* Metadata katalog hanya berisi nama dan jumlah soal; isi paket tetap tidak dikirim oleh RLS. */
+ if(isRegularMemberSession()){
+  var cf=(M&&M.d&&M.d["cfg/main"])||{},catalog=cf.packageCatalog&&typeof cf.packageCatalog==="object"?cf.packageCatalog:{};
+  Object.keys(catalog).forEach(function(id){
+   if(display.some(function(p){return p.id===id})||packs.some(function(p){return p.id===id}))return;
+   if(!isSupporterOnlyPackage(id))return;
+   var meta=catalog[id]||{},count=Number(meta.questionCount)||0,name=String(meta.name||"");
+   if(!name||count<1)return;
+   display.push({id:id,name:name,items:new Array(count),hidden:false,lockedMetadata:true});
+  });
+ }
+ return display
+}
+function supporterAccessNotice(){toast("Fitur ini khusus Supporter. Gunakan tombol DUKUNG di beranda untuk informasi akses.");}
+function renderPkBase(){if(pv){pkList();return}var s=document.getElementById("pk");if(!s)return;s.className="pkg";if(!pkReady){s.innerHTML='<div class="mut">'+T("pk_load")+'</div>';rc();return}var guest=SB_ON&&!SB.sess;if(guest&&!guestAccessLoaded){s.innerHTML='<div class="mut">Memuat paket Guest…</div>';rc();return}var l=packs.filter(function(p){return p.items.length&&!p.hidden&&canAccessPackage(p)}),display=homeDisplayPackages();
  if(!packs.length&&canAccessPackage("default")){pid="default";s.innerHTML='<button type="button" class="pkc on"><span class="pki">1</span><b>'+T("pk_def")+'</b><span class="mut">'+T("pk_cnt",DQ.length)+'</span></button>';rc();return}
- if(!l.length){pid="";s.innerHTML='<div class="mut">'+(guest?'Belum ada paket yang dibuka untuk Guest. Silakan hubungi Admin.':(packs.length?'Belum ada paket yang tersedia untuk kategori akun Anda.':T("pk_none")))+'</div>';rc();return}
+ if(!display.length){pid="";s.innerHTML='<div class="mut">'+(guest?'Belum ada paket yang dibuka untuk Guest. Silakan hubungi Admin.':(packs.length?'Belum ada paket yang tersedia untuk kategori akun Anda.':T("pk_none")))+'</div>';rc();return}
  var active=readActiveExam();if(active&&l.some(function(p){return p.id===active.pid}))pid=active.pid;
- if(!l.some(function(p){return p.id===pid}))pid=l[0].id;
- var pkCards=l.map(function(p,i){var aud=getPackageAccessAudiences(p.id),tag=(aud.length===1&&aud[0]==="supporter"&&(isDonorSession()||isAdminSession()))?'<span class="pk-access-tag">♛ Supporter</span>':"";return '<button type="button" class="pkc'+(p.id===pid?' on':'')+'" data-p="'+esc(p.id)+'"><span class="pki">'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="mut">'+T("pk_cnt",p.items.length)+'</span>'+tag+'</button>'});s.className="pkg pkg-paged";s.innerHTML=pkPagerHtml(pkCards);
- [].forEach.call(s.querySelectorAll(".pkc"),function(b){b.onclick=function(){pid=b.dataset.p;[].forEach.call(s.querySelectorAll(".pkc"),function(x){x.classList.toggle("on",x===b)});rc()}});pkPagerBind(s,l);rc()}
+ if(!l.some(function(p){return p.id===pid}))pid=l.length?l[0].id:"";
+ var pkCards=display.map(function(p,i){var accessible=canAccessPackage(p),locked=!accessible&&isRegularMemberSession()&&isSupporterOnlyPackage(p.id),tag=isSupporterOnlyPackage(p.id)?'<span class="pk-access-tag">♛ Supporter</span>':"";return '<button type="button" class="pkc'+(accessible&&p.id===pid?' on':'')+(locked?' is-supporter-locked':'')+'" '+(locked?'data-locked-supporter="1"':'data-p="'+esc(p.id)+'"')+'><span class="pki">'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="mut">'+T("pk_cnt",p.items.length)+'</span>'+tag+(locked?'<span class="mut">Akses terkunci</span>':'')+'</button>'});s.className="pkg pkg-paged";s.innerHTML=pkPagerHtml(pkCards);
+ [].forEach.call(s.querySelectorAll(".pkc[data-p]"),function(b){b.onclick=function(){pid=b.dataset.p;[].forEach.call(s.querySelectorAll(".pkc[data-p]"),function(x){x.classList.toggle("on",x===b)});rc()}});
+ [].forEach.call(s.querySelectorAll(".pkc[data-locked-supporter]"),function(b){b.onclick=supporterAccessNotice});
+ pkPagerBind(s,display);rc()}
 function renderSushiDashCard(){
  var grid=document.getElementById("pk");if(!grid||!SB_ON)return;
  var old=grid.querySelector(".sushi-dash-pkc");if(old)old.remove();
  var audiencePromise;
  if(!SB.sess)audiencePromise=Promise.resolve({admin:false,audience:"guest"});
  else audiencePromise=sbTok().then(function(tok){return sbIsAdmin(tok).then(function(a){if(a==="yes")return {admin:true,audience:"admin"};return sbDonorEntitlement(tok,SB.sess.user_id).then(function(d){return {admin:false,audience:d.active?"supporter":"member"}})})});
- sbFetch("/rest/v1/sushi_dash_settings?select=enabled,allowed_audiences&id=eq.1").then(function(rows){if(!grid.isConnected||!Array.isArray(rows)||!rows.length)return;var settings=rows[0];return audiencePromise.then(function(who){if(!grid.isConnected)return;var allowed=Array.isArray(settings.allowed_audiences)?settings.allowed_audiences:[];if(!who.admin&&(!settings.enabled||allowed.indexOf(who.audience)<0))return;
-  /* Tampilkan badge hanya jika akses dibatasi khusus untuk Supporter. */
-  var supporterOnly=allowed.indexOf("supporter")>=0&&allowed.indexOf("guest")<0&&allowed.indexOf("member")<0;
-  var tag=supporterOnly?'<span class="pk-access-tag">♛ Supporter</span>':"";
-  var b=document.createElement("button");b.type="button";b.className="pkc sushi-dash-pkc";b.innerHTML='<span class="pki">🍣</span><b>Sushi Dash</b><span class="mut">500 kosakata · 25 stage</span>'+tag+(who.admin&&!settings.enabled?'<span class="mut">Nonaktif · khusus Admin</span>':'<span class="mut">Game kosakata Jepang</span>');b.setAttribute("aria-label","Buka Sushi Dash");
+ sbFetch("/rest/v1/sushi_dash_settings?select=enabled,allowed_audiences&id=eq.1").then(function(rows){if(!grid.isConnected||!Array.isArray(rows)||!rows.length)return;var settings=rows[0];return audiencePromise.then(function(who){if(!grid.isConnected||who.audience==="guest")return;var allowed=Array.isArray(settings.allowed_audiences)?settings.allowed_audiences:[],supporterOnly=allowed.indexOf("supporter")>=0&&allowed.indexOf("member")<0,memberLocked=who.audience==="member"&&settings.enabled&&supporterOnly,canPlay=who.admin||(settings.enabled&&allowed.indexOf(who.audience)>=0);if(!canPlay&&!memberLocked)return;
+  var tag=supporterOnly?'<span class="pk-access-tag">♛ Supporter</span>':"",locked=memberLocked&&!who.admin;
+  var b=document.createElement("button");b.type="button";b.className="pkc sushi-dash-pkc"+(locked?" is-supporter-locked":"");if(locked)b.setAttribute("data-locked-supporter","1");b.innerHTML='<span class="pki">🍣</span><b>Sushi Dash</b><span class="mut">500 kosakata · 25 stage</span>'+tag+(locked?'<span class="mut">Akses terkunci</span>':(who.admin&&!settings.enabled?'<span class="mut">Nonaktif · khusus Admin</span>':'<span class="mut">Game kosakata Jepang</span>'));b.setAttribute("aria-label",locked?"Sushi Dash khusus Supporter":"Buka Sushi Dash");
   /* Masukkan Sushi Dash sebagai satu item terakhir ke daftar paket, lalu bangun ulang pagination yang sama. */
   var cards=[].map.call(grid.querySelectorAll(".pk-page .pkc:not(.sushi-dash-pkc)"),function(card){return card.outerHTML});
   if(!cards.length)return;
   cards.push(b.outerHTML);grid.className="pkg pkg-paged";grid.innerHTML=pkPagerHtml(cards);
   [].forEach.call(grid.querySelectorAll(".pkc[data-p]"),function(card){card.onclick=function(){pid=card.dataset.p;[].forEach.call(grid.querySelectorAll(".pkc[data-p]"),function(x){x.classList.toggle("on",x===card)});rc()}});
-  /* Event handler paket soal dipasang ulang di atas, jadi handler Sushi Dash juga wajib dipasang setelah innerHTML dibuat. */
-  var sushiCard=grid.querySelector(".sushi-dash-pkc");if(sushiCard){sushiCard.onclick=function(){window.location.href="https://fajrintsf.github.io/sushi-dash.html"}}
-  var visiblePacks=packs.filter(function(p){return p.items.length&&!p.hidden&&canAccessPackage(p)});pkPagerBind(grid,visiblePacks);rc();
+  [].forEach.call(grid.querySelectorAll(".pkc[data-locked-supporter]"),function(card){card.onclick=supporterAccessNotice});
+  var sushiCard=grid.querySelector(".sushi-dash-pkc");if(sushiCard){sushiCard.onclick=locked?supporterAccessNotice:function(){window.location.href="https://fajrintsf.github.io/sushi-dash.html"}}
+  pkPagerBind(grid,homeDisplayPackages());rc();
  })}).catch(function(e){console.warn("BOKUTACHI Sushi Dash card:",e&&e.message||e)});
 }
 function renderPk(){renderPkBase();renderSushiDashCard()}
