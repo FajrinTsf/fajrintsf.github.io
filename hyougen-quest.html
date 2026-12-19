@@ -344,10 +344,15 @@ function hqLoadSession(){let raw="";try{raw=sessionStorage.getItem(HQ_SESSION_KE
 async function hqBootstrap(){let sess=hqLoadSession();if(!sess.exp||Date.now()>sess.exp-60000){const refreshed=await hqFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:sess.refresh_token}});sess={access_token:refreshed.access_token,refresh_token:refreshed.refresh_token,exp:Date.now()+(refreshed.expires_in||3600)*1000,user_id:refreshed.user&&refreshed.user.id||sess.user_id,email:refreshed.user&&refreshed.user.email||sess.email,username:sess.username};try{sessionStorage.setItem(HQ_SESSION_KEY,JSON.stringify(sess))}catch(e){}}
  HQ_SESSION=sess;HQ_TOKEN=sess.access_token;const user=await hqFetch("/auth/v1/user",{token:HQ_TOKEN});if(!user||!user.id)throw new Error("Akun tidak dapat diverifikasi. Silakan login ulang.");HQ_USER_ID=user.id;
  const admin=await hqFetch("/rest/v1/rpc/is_admin",{method:"POST",token:HQ_TOKEN,body:{}}).catch(()=>false);
- const cfgRows=await hqFetch("/rest/v1/kv?select=data&path=eq.cfg%2Fmain",{token:HQ_TOKEN});const hqEnabled=!(cfgRows&&cfgRows[0]&&cfgRows[0].data&&cfgRows[0].data.hyougenQuestEnabled===false);if(!hqEnabled&&admin!==true&&admin!=="true")throw new Error("Hyougen Quest sedang dinonaktifkan oleh Admin.");
- if(admin!==true&&admin!=="true"){
+ const isAdmin=admin===true||admin==="true";
+ const settings=await hqFetch("/rest/v1/sushi_dash_settings?select=enabled,allowed_audiences&id=eq.2",{token:HQ_TOKEN});
+ if(!Array.isArray(settings)||!settings.length)throw new Error("Pengaturan akses Hyougen Quest tidak dapat dimuat.");
+ const gameSettings=settings[0],allowed=Array.isArray(gameSettings.allowed_audiences)?gameSettings.allowed_audiences:[];
+ if(!isAdmin){
+  if(gameSettings.enabled!==true)throw new Error("Hyougen Quest sedang dinonaktifkan oleh Admin.");
   const profiles=await hqFetch("/rest/v1/member_profiles?select=approval_status&user_id=eq."+encodeURIComponent(HQ_USER_ID),{token:HQ_TOKEN});if(!Array.isArray(profiles)||profiles.length!==1||String(profiles[0].approval_status||"").toLowerCase()!=="approved")throw new Error("Akun BOKUTACHI belum disetujui Admin.");
-  const claims=await hqFetch("/rest/v1/donor_badge_claims?select=id&user_id=eq."+encodeURIComponent(HQ_USER_ID)+"&status=eq.approved&limit=1",{token:HQ_TOKEN});if(!Array.isArray(claims)||!claims.length)throw new Error("Hyougen Quest merupakan game khusus Supporter BOKUTACHI.");
+  const claims=await hqFetch("/rest/v1/donor_badge_claims?select=id&user_id=eq."+encodeURIComponent(HQ_USER_ID)+"&status=eq.approved&limit=1",{token:HQ_TOKEN});const isSupporter=Array.isArray(claims)&&claims.length>0;const audience=isSupporter?"supporter":"member";
+  if(allowed.indexOf(audience)<0)throw new Error(isSupporter?"Akses Hyougen Quest belum diaktifkan untuk Supporter.":"Hyougen Quest saat ini tidak tersedia untuk Member. Gunakan tombol DUKUNG di beranda untuk informasi akses.");
  }
  const rows=await hqFetch("/rest/v1/sushi_dash_progress?select=state&user_id=eq."+encodeURIComponent(HQ_USER_ID)+"&game_id=eq.hyougen-quest",{token:HQ_TOKEN});let saved=rows&&rows[0]&&rows[0].state;
  if(!saved){try{saved=JSON.parse(localStorage.getItem(hqLocalKey())||"null")}catch(e){saved=null}}
