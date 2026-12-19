@@ -1415,13 +1415,22 @@ function packAccessDialog(packId){
   save.disabled=false;
   var hint=body.querySelector("#pa-hint");function updHint(){var n=body.querySelectorAll('input[name="pa-aud"]:checked').length;hint.textContent=n?"Pilih kombinasi bebas: Guest, Member, dan Supporter dapat dicentang sendiri-sendiri. Admin selalu memiliki akses.":"Tidak ada yang dicentang: hanya Admin yang bisa membuka paket ini."}body.querySelectorAll('input[name="pa-aud"]').forEach(function(x){x.onchange=updHint});updHint();
   save.onclick=function(){
-   var cat=[].map.call(body.querySelectorAll('input[name="pa-aud"]:checked'),function(x){return x.value}),enabled=body.querySelector("#pa-guest").checked,newMap=Object.assign({},map),ids=[];
+   var cat=[].map.call(body.querySelectorAll('input[name="pa-aud"]:checked'),function(x){return x.value}),enabled=body.querySelector("#pa-guest").checked,newMap=Object.assign({},map),newCatalog=Object.assign({},cf.packageCatalog&&typeof cf.packageCatalog==="object"?cf.packageCatalog:{}),ids=[];
    pool.forEach(function(p){if(!shown(p))return;var c=p.id===packId?cat:catOf(p.id);newMap[p.id]=c;if(c.indexOf("guest")>=0)ids.push(p.id)});
    newMap[packId]=cat;
+   /* Sinkronkan metadata katalog untuk seluruh paket yang diketahui Admin. */
+   pool.forEach(function(p){
+    var audiences=p.id===packId?cat:catOf(p.id),onlySupporter=audiences.indexOf("supporter")>=0&&audiences.indexOf("member")<0&&audiences.indexOf("guest")<0;
+    if(onlySupporter&&!p.hidden&&Array.isArray(p.items)&&p.items.length){
+     newCatalog[p.id]={name:String(p.name||p.id),questionCount:p.items.length};
+    }else{
+     delete newCatalog[p.id];
+    }
+   });
    save.disabled=true;
    sbRequireAdmin().then(function(tok){return sbFetch("/rest/v1/app_settings?id=eq.1",{method:"PATCH",tok:tok,body:{guest_enabled:enabled,guest_package_ids:ids,updated_at:new Date().toISOString()},prefer:"return=representation"})}).then(function(rows){
     if(!Array.isArray(rows)||!rows.length)throw {code:"settings_not_updated"};
-    return cfgSet({packageAccess:newMap})
+    return cfgSet({packageAccess:newMap,packageCatalog:newCatalog})
    }).then(function(){
     guestEnabled=enabled;guestAllowedPackageIds=ids;guestAccessLoaded=true;
     toast("Akses paket \""+pname+"\" disimpan: "+accessAudienceLabel(cat)+".");closeM();renderPk();
