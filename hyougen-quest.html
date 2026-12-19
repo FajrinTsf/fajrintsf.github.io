@@ -345,7 +345,7 @@ async function hqBootstrap(){let sess=hqLoadSession();if(!sess.exp||Date.now()>s
  HQ_SESSION=sess;HQ_TOKEN=sess.access_token;const user=await hqFetch("/auth/v1/user",{token:HQ_TOKEN});if(!user||!user.id)throw new Error("Akun tidak dapat diverifikasi. Silakan login ulang.");HQ_USER_ID=user.id;
  const admin=await hqFetch("/rest/v1/rpc/is_admin",{method:"POST",token:HQ_TOKEN,body:{}}).catch(()=>false);
  const isAdmin=admin===true||admin==="true";
- const settings=await hqFetch("/rest/v1/sushi_dash_settings?select=enabled,allowed_audiences&id=eq.2",{token:HQ_TOKEN});
+ const settings=await hqFetch("/rest/v1/hyougen_quest_settings?select=enabled,allowed_audiences&id=eq.1",{token:HQ_TOKEN});
  if(!Array.isArray(settings)||!settings.length)throw new Error("Pengaturan akses Hyougen Quest tidak dapat dimuat.");
  const gameSettings=settings[0],allowed=Array.isArray(gameSettings.allowed_audiences)?gameSettings.allowed_audiences:[];
  if(!isAdmin){
